@@ -1,0 +1,101 @@
+export type Locale = "uz" | "ru" | "en";
+
+export type UserRole = "owner" | "customer";
+
+export interface Profile {
+  id: string;
+  full_name: string | null;
+  phone: string | null;
+  role: UserRole;
+  preferred_lang?: Locale;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export type UzbekistanCity =
+  | "Tashkent"
+  | "Samarkand"
+  | "Bukhara"
+  | "Namangan"
+  | "Andijan"
+  | "Fergana";
+
+export const UZBEKISTAN_CITIES: UzbekistanCity[] = [
+  "Tashkent",
+  "Samarkand",
+  "Bukhara",
+  "Namangan",
+  "Andijan",
+  "Fergana",
+];
+
+export interface Barbershop {
+  id: string;
+  owner_id: string;
+  name: string;
+  slug: string;
+  city: string;
+  district: string | null;
+  address: string | null;
+  phone: string | null;
+  description_uz: string | null;
+  description_ru: string | null;
+  is_active?: boolean;
+  rating?: number | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export type BarberLevel = "junior" | "senior" | "top";
+
+export interface Barber {
+  id: string;
+  barbershop_id: string;
+  name: string;
+  level: BarberLevel;
+  bio_uz: string | null;
+  bio_ru: string | null;
+  avatar_url?: string | null;
+  is_active: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface BarberWorkingHour {
+  id?: string;
+  barber_id: string;
+  day_of_week: number; // 0 = Sunday, 1 = Monday, ..., 6 = Saturday
+  start_time: string; // "HH:mm" or "HH:mm:ss"
+  end_time: string; // "HH:mm" or "HH:mm:ss"
+  is_day_off: boolean;
+}
+
+export interface Service {
+  id: string;
+  barbershop_id: string;
+  name_uz: string;
+  name_ru: string;
+  duration_minutes: number;
+  price_uzs: number;
+  is_active?: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface BookingRecord {
+  id: string;
+  barbershop_id: string;
+  barber_id?: string | null;
+  service_id?: string | null;
+  customer_id?: string | null;
+  customer_name?: string | null;
+  customer_phone?: string | null;
+  starts_at?: string | null;
+  start_time?: string | null;
+  ends_at?: string | null;
+  end_time?: string | null;
+  price_uzs?: number | null;
+  total_price_uzs?: number | null;
+  status: string;
+  created_at?: string;
+}
