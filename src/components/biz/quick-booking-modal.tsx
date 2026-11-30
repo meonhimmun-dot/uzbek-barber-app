@@ -16,7 +16,10 @@ import { createClient } from "@/lib/supabase/client";
 import { useI18n } from "@/lib/i18n/provider";
 import { getLocalizedValue } from "@/lib/i18n/helpers";
 import { formatUZS } from "@/lib/uzbekistan/currency";
-import { isValidUzPhone, normalizeUzPhone } from "@/lib/uzbekistan/phone";
+import {
+  isValidInternationalPhone,
+  normalizeInternationalPhone,
+} from "@/lib/uzbekistan/phone";
 import { formatTashkentDate } from "@/lib/uzbekistan/timezone";
 import {
   END_TIME_SLOTS,
@@ -28,7 +31,7 @@ import {
   TIME_SLOTS,
 } from "@/lib/biz/calendar-utils";
 import type { Barber, Service } from "@/types/database";
-import { UzPhoneInput } from "@/components/uz-phone-input";
+import { PhoneInput } from "@/components/phone-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -196,7 +199,7 @@ export function QuickBookingModal({
         setFormError(t.biz.calendarPage.customerNameRequired);
         return;
       }
-      if (!isValidUzPhone(customerPhone)) {
+      if (!isValidInternationalPhone(customerPhone)) {
         setFormError(t.biz.calendarPage.phoneInvalid);
         return;
       }
@@ -218,7 +221,7 @@ export function QuickBookingModal({
             barbershop_id: shopId,
             barber_id: barberId,
             customer_name: customerName.trim(),
-            customer_phone: normalizeUzPhone(customerPhone),
+            customer_phone: normalizeInternationalPhone(customerPhone),
             start_time: startIso,
             end_time: endIso,
             total_price_uzs: totalPriceUzs,
@@ -483,7 +486,7 @@ export function QuickBookingModal({
                     <Label htmlFor="booking-customer-phone">
                       {t.biz.calendarPage.customerPhoneLabel} *
                     </Label>
-                    <UzPhoneInput
+                    <PhoneInput
                       id="booking-customer-phone"
                       required
                       value={customerPhone}

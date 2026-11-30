@@ -13,10 +13,13 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useI18n } from "@/lib/i18n/provider";
-import { isValidUzPhone, normalizeUzPhone } from "@/lib/uzbekistan/phone";
+import {
+  isValidInternationalPhone,
+  normalizeInternationalPhone,
+} from "@/lib/uzbekistan/phone";
 import type { UserRole } from "@/types/database";
 import { SiteHeader } from "@/components/site-header";
-import { UzPhoneInput } from "@/components/uz-phone-input";
+import { PhoneInput } from "@/components/phone-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -55,13 +58,13 @@ export default function RegisterPage() {
     setError(null);
     setNotice(null);
 
-    if (!isValidUzPhone(phone)) {
+    if (!isValidInternationalPhone(phone)) {
       setError(t.auth.phoneInvalid);
       return;
     }
 
     setLoading(true);
-    const normalizedPhone = normalizeUzPhone(phone);
+    const normalizedPhone = normalizeInternationalPhone(phone);
 
     try {
       const supabase = createClient();
@@ -214,10 +217,9 @@ export default function RegisterPage() {
 
               <div className="space-y-2">
                 <Label htmlFor="phone">{t.auth.phoneLabel}</Label>
-                <UzPhoneInput
+                <PhoneInput
                   id="phone"
                   required
-                  placeholder={t.auth.phonePlaceholder}
                   value={phone}
                   onValueChange={setPhone}
                 />

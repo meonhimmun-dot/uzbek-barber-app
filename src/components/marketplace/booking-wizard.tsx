@@ -23,9 +23,10 @@ import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { sendTelegramNotification } from "@/lib/notifications/telegram";
 import { formatUZS } from "@/lib/uzbekistan/currency";
 import {
-  formatUzPhone,
-  isValidUzPhone,
-  normalizeUzPhone,
+  extractUzLocalDigits,
+  formatInternationalPhone,
+  isValidInternationalPhone,
+  normalizeInternationalPhone,
 } from "@/lib/uzbekistan/phone";
 import { formatTashkentDate } from "@/lib/uzbekistan/timezone";
 import {
@@ -49,7 +50,7 @@ import type {
   BookingRecord,
   Service,
 } from "@/types/database";
-import { UzPhoneInput } from "@/components/uz-phone-input";
+import { PhoneInput } from "@/components/phone-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -137,8 +138,8 @@ export function BookingWizard({
       (typeof user?.user_metadata?.phone === "string"
         ? user.user_metadata.phone
         : "");
-    if (rawPhone && customerPhone.replace(/\D/g, "").length <= 3) {
-      setCustomerPhone(formatUzPhone(rawPhone));
+    if (rawPhone && extractUzLocalDigits(customerPhone).length === 0) {
+      setCustomerPhone(formatInternationalPhone(rawPhone));
     }
   }, [displayName, profile, user, customerName, customerPhone]);
 
@@ -342,7 +343,7 @@ export function BookingWizard({
       setError(t.shopProfile.selectSlotFirst);
       return;
     }
-    if (!customerName.trim() || !isValidUzPhone(customerPhone)) {
+    if (!customerName.trim() || !isValidInternationalPhone(customerPhone)) {
       setError(t.shopProfile.nameAndPhoneRequired);
       return;
     }
@@ -357,7 +358,7 @@ export function BookingWizard({
       return;
     }
 
-    const normalizedPhone = normalizeUzPhone(customerPhone);
+    const normalizedPhone = normalizeInternationalPhone(customerPhone);
     const startIso = tashkentDateTimeToIso(selectedDate, selectedSlot.timeHHmm);
     const endIso = new Date(
       new Date(startIso).getTime() + totalDurationMinutes * 60_000
@@ -979,7 +980,7 @@ export function BookingWizard({
                 <Label htmlFor="wiz-phone">
                   {t.shopProfile.customerPhone} *
                 </Label>
-                <UzPhoneInput
+                <PhoneInput
                   id="wiz-phone"
                   required
                   value={customerPhone}

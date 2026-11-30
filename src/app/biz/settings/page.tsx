@@ -22,9 +22,9 @@ import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { slugifyShopName, useOwnerShop } from "@/lib/biz/use-owner-shop";
 import { sendTelegramNotification } from "@/lib/notifications/telegram";
 import {
-  formatUzPhone,
-  isValidUzPhone,
-  normalizeUzPhone,
+  formatInternationalPhone,
+  isValidInternationalPhone,
+  normalizeInternationalPhone,
 } from "@/lib/uzbekistan/phone";
 import {
   UZBEKISTAN_CITIES,
@@ -36,7 +36,7 @@ import {
   ShopCoverManager,
   ShopGalleryManager,
 } from "@/components/biz/shop-gallery-manager";
-import { UzPhoneInput } from "@/components/uz-phone-input";
+import { PhoneInput } from "@/components/phone-input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -106,7 +106,7 @@ export default function BizSettingsPage() {
       setCity(validCity);
       setDistrict(shop.district ?? "");
       setAddress(shop.address ?? "");
-      setPhone(shop.phone ? formatUzPhone(shop.phone) : "+998 ");
+      setPhone(shop.phone ? formatInternationalPhone(shop.phone) : "+998 ");
       setSocialOrMapLink(shop.social_or_map_link ?? "");
       setVerificationProofUrl(
         shop.verification_proof_url ?? shop.cover_image_url ?? ""
@@ -213,7 +213,7 @@ export default function BizSettingsPage() {
       return;
     }
 
-    if (!isValidUzPhone(phone)) {
+    if (!isValidInternationalPhone(phone)) {
       setError(t.biz.settingsPage.phoneRequired);
       return;
     }
@@ -228,7 +228,7 @@ export default function BizSettingsPage() {
       return;
     }
 
-    const normalizedPhone = normalizeUzPhone(phone);
+    const normalizedPhone = normalizeInternationalPhone(phone);
 
     setSaving(true);
     try {
@@ -502,7 +502,7 @@ export default function BizSettingsPage() {
                     <Phone className="h-3.5 w-3.5 text-primary" />
                     {t.biz.settingsPage.phoneLabel} *
                   </Label>
-                  <UzPhoneInput
+                  <PhoneInput
                     id="shop-phone"
                     required
                     value={phone}

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { formatUZS } from "@/lib/uzbekistan/currency";
-import { formatUzPhone } from "@/lib/uzbekistan/phone";
+import { formatInternationalPhone } from "@/lib/uzbekistan/phone";
 import {
   formatTashkentDate,
   formatTashkentTime,
@@ -91,7 +91,7 @@ export async function POST(request: Request) {
         });
       }
 
-      const phoneFormatted = body.phone ? formatUzPhone(body.phone) : "—";
+      const phoneFormatted = body.phone ? formatInternationalPhone(body.phone) : "—";
       messageText = [
         "🆕 <b>New Barbershop Registration — BRONIM</b>",
         "",
@@ -157,7 +157,7 @@ export async function POST(request: Request) {
           } (Tashkent)`
         : "—";
       const phoneLabel = body.customerPhone
-        ? formatUzPhone(body.customerPhone)
+        ? formatInternationalPhone(body.customerPhone)
         : "—";
       const priceLabel =
         typeof body.totalPriceUzs === "number" && body.totalPriceUzs > 0

@@ -25,9 +25,9 @@ import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { sendTelegramNotification } from "@/lib/notifications/telegram";
 import { formatUZS } from "@/lib/uzbekistan/currency";
 import {
-  formatUzPhone,
-  isValidUzPhone,
-  normalizeUzPhone,
+  formatInternationalPhone,
+  isValidInternationalPhone,
+  normalizeInternationalPhone,
 } from "@/lib/uzbekistan/phone";
 import {
   formatTashkentDate,
@@ -46,7 +46,7 @@ import type {
   Service,
 } from "@/types/database";
 import { SiteHeader } from "@/components/site-header";
-import { UzPhoneInput } from "@/components/uz-phone-input";
+import { PhoneInput } from "@/components/phone-input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -192,8 +192,12 @@ export default function MyBookingsPage() {
             ? user.user_metadata.phone
             : "");
 
-        const normalizedUserPhone = userPhone ? normalizeUzPhone(userPhone) : "";
-        const formattedUserPhone = userPhone ? formatUzPhone(userPhone) : "";
+        const normalizedUserPhone = userPhone
+          ? normalizeInternationalPhone(userPhone)
+          : "";
+        const formattedUserPhone = userPhone
+          ? formatInternationalPhone(userPhone)
+          : "";
 
         let query = supabase
           .from("bookings")
@@ -228,13 +232,13 @@ export default function MyBookingsPage() {
     setPhoneError(null);
     setFeedback(null);
 
-    if (!isValidUzPhone(phoneInput)) {
+    if (!isValidInternationalPhone(phoneInput)) {
       setPhoneError(t.myBookingsPage.phoneInvalid);
       return;
     }
 
-    const normalized = normalizeUzPhone(phoneInput);
-    const formatted = formatUzPhone(phoneInput);
+    const normalized = normalizeInternationalPhone(phoneInput);
+    const formatted = formatInternationalPhone(phoneInput);
 
     setLoading(true);
     setSearchedPhone(formatted);
@@ -438,7 +442,7 @@ export default function MyBookingsPage() {
               className="mt-4 flex flex-col gap-2.5 sm:flex-row"
             >
               <div className="flex-1">
-                <UzPhoneInput
+                <PhoneInput
                   value={phoneInput}
                   onValueChange={(val) => {
                     setPhoneInput(val);
