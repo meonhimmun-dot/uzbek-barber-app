@@ -1,37 +1,29 @@
-import type { TelegramNotifyEvent } from "@/app/api/notify-telegram/route";
+import type {
+  TelegramDispatchResult,
+  TelegramNotifyPayload,
+} from "@/lib/notifications/telegram-server";
 
-export interface TelegramNotifyPayload {
-  event: TelegramNotifyEvent;
-  shopId?: string;
-  shopName?: string;
-  city?: string;
-  phone?: string | null;
-  socialOrMapLink?: string | null;
-  telegramChatId?: string | null;
-  trialEndsAt?: string | null;
-  customerName?: string | null;
-  customerPhone?: string | null;
-  barberName?: string | null;
-  serviceNames?: string | null;
-  startTimeIso?: string | null;
-  endTimeIso?: string | null;
-  totalPriceUzs?: number | null;
-}
+export type { TelegramNotifyPayload };
 
 /**
- * Fire-and-forget helper to trigger Telegram notifications via /api/notify-telegram.
+ * Helper to trigger Telegram notifications via /api/notify-telegram.
  * Never throws so core booking/admin/onboarding flows stay resilient.
  */
 export async function sendTelegramNotification(
   payload: TelegramNotifyPayload
-): Promise<void> {
+): Promise<TelegramDispatchResult> {
   try {
-    await fetch("/api/notify-telegram", {
+    const res = await fetch("/api/notify-telegram", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
-  } catch {
-    // Non-blocking notification failure
+    const data = (await res.json()) as TelegramDispatchResult;
+    return data;
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : "Network error",
+    };
   }
 }

@@ -17,6 +17,7 @@ import {
   Phone,
   RefreshCw,
   Search,
+  Send,
   ShieldCheck,
   Store,
   X,
@@ -25,7 +26,10 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { isAdminEmail } from "@/lib/auth/admin";
-import { isShopSubscriptionExpired } from "@/lib/biz/subscription";
+import {
+  getShopSubscriptionSummary,
+  isShopSubscriptionExpired,
+} from "@/lib/biz/subscription";
 import { sendTelegramNotification } from "@/lib/notifications/telegram";
 import { formatUzPhone } from "@/lib/uzbekistan/phone";
 import { formatTashkentDate } from "@/lib/uzbekistan/timezone";
@@ -70,6 +74,7 @@ export default function SuperAdminPage() {
   );
   const [rejectionReason, setRejectionReason] = useState("");
   const [submittingAction, setSubmittingAction] = useState(false);
+  const [remindingShopId, setRemindingShopId] = useState<string | null>(null);
 
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{
@@ -170,6 +175,44 @@ export default function SuperAdminPage() {
       );
     });
   }, [shops, activeTab, search]);
+
+  async function handleManualReminder(shop: Barbershop) {
+    if (!shop.telegram_chat_id || remindingShopId) return;
+    setRemindingShopId(shop.id);
+    setFeedback(null);
+
+    try {
+      const summary = getShopSubscriptionSummary(shop);
+      const event = summary.isExpired
+        ? "subscription_expired"
+        : "subscription_expiring_soon";
+
+      const result = await sendTelegramNotification({
+        event,
+        shopId: shop.id,
+        shopName: shop.name,
+        telegramChatId: shop.telegram_chat_id,
+        expiresAtIso: summary.expiresAtIso,
+        daysRemaining: summary.daysRemaining > 0 ? summary.daysRemaining : 3,
+      });
+
+      if (result.ok) {
+        setFeedback({
+          type: "success",
+          text: `Telegram renewal reminder sent to "${shop.name}" (Chat ID: ${shop.telegram_chat_id}).`,
+        });
+      } else {
+        setFeedback({
+          type: "error",
+          text: `Could not send reminder to "${shop.name}": ${
+            result.error || result.reason || "Unknown error"
+          }`,
+        });
+      }
+    } finally {
+      setRemindingShopId(null);
+    }
+  }
 
   async function executeAdminAction() {
     if (!confirmState || submittingAction) return;
@@ -645,6 +688,24 @@ export default function SuperAdminPage() {
                         <Ban className="h-3.5 w-3.5" />
                         Mark as Expired
                       </Button>
+
+                      {shop.telegram_chat_id && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={remindingShopId === shop.id}
+                          onClick={() => void handleManualReminder(shop)}
+                          className="border-sky-500/40 text-sky-300 hover:bg-sky-500/15 hover:text-sky-200"
+                        >
+                          {remindingShopId === shop.id ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <Send className="h-3.5 w-3.5" />
+                          )}
+                          Remind via Telegram
+                        </Button>
+                      )}
 
                       <Button
                         type="button"

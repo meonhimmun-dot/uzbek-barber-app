@@ -55,6 +55,7 @@ export interface Barbershop {
   social_or_map_link?: string | null;
   verification_proof_url?: string | null;
   telegram_chat_id?: string | null;
+  last_reminder_sent_at?: string | null;
   rejection_reason?: string | null;
   rating?: number | null;
   created_at?: string;
