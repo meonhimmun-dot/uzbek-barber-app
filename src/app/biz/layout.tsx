@@ -14,9 +14,11 @@ import {
   Clock,
   AlertTriangle,
   Loader2,
+  ShieldCheck,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/provider";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
+import { isAdminEmail } from "@/lib/auth/admin";
 import { useOwnerShop } from "@/lib/biz/use-owner-shop";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { AuthUserMenu } from "@/components/auth-user-menu";
@@ -126,6 +128,15 @@ export default function BizLayout({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
+            {isAdminEmail(user?.email) && (
+              <Link
+                href="/admin"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/15 px-2.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/25"
+              >
+                <ShieldCheck className="h-3.5 w-3.5" />
+                <span>Admin</span>
+              </Link>
+            )}
             <LanguageSwitcher />
             <AuthUserMenu variant="biz" />
           </div>
