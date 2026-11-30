@@ -20,6 +20,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useI18n } from "@/lib/i18n/provider";
 import { getLocalizedValue } from "@/lib/i18n/helpers";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
+import { sendTelegramNotification } from "@/lib/notifications/telegram";
 import { formatUZS } from "@/lib/uzbekistan/currency";
 import {
   formatUzPhone,
@@ -464,6 +465,26 @@ export function BookingWizard({
       }
 
       const assignedBarber = barbers.find((b) => b.id === assignedBarberId);
+      const serviceSummary = selectedServices
+        .map((svc) =>
+          getLocalizedValue({ uz: svc.name_uz, ru: svc.name_ru }, locale)
+        )
+        .join(", ");
+
+      void sendTelegramNotification({
+        event: "booking_created",
+        shopId: shop.id,
+        shopName: shop.name,
+        telegramChatId: shop.telegram_chat_id,
+        customerName: customerName.trim(),
+        customerPhone: normalizedPhone,
+        barberName: assignedBarber?.name ?? t.shopProfile.anyBarber,
+        serviceNames: serviceSummary,
+        startTimeIso: startIso,
+        endTimeIso: endIso,
+        totalPriceUzs,
+      });
+
       setConfirmedInfo({
         barberName: assignedBarber?.name ?? t.shopProfile.anyBarber,
         dateStr: selectedDate,

@@ -36,3 +36,50 @@ export function isShopSubscriptionExpired(
 
   return false;
 }
+
+export interface ShopSubscriptionSummary {
+  planState: "trial" | "active" | "expired";
+  expiresAtIso: string | null;
+  daysRemaining: number;
+  isExpired: boolean;
+}
+
+export function getShopSubscriptionSummary(
+  shop: Barbershop | null | undefined
+): ShopSubscriptionSummary {
+  if (!shop) {
+    return {
+      planState: "trial",
+      expiresAtIso: null,
+      daysRemaining: 0,
+      isExpired: false,
+    };
+  }
+
+  const isExpired = isShopSubscriptionExpired(shop);
+  const expiresAtIso =
+    shop.subscription_status === "active"
+      ? shop.subscription_expires_at ?? shop.trial_ends_at ?? null
+      : shop.trial_ends_at ?? shop.subscription_expires_at ?? null;
+
+  let daysRemaining = 0;
+  if (expiresAtIso) {
+    const diffMs = new Date(expiresAtIso).getTime() - Date.now();
+    if (Number.isFinite(diffMs) && diffMs > 0) {
+      daysRemaining = Math.ceil(diffMs / (24 * 60 * 60 * 1000));
+    }
+  }
+
+  const planState: "trial" | "active" | "expired" = isExpired
+    ? "expired"
+    : shop.subscription_status === "active"
+      ? "active"
+      : "trial";
+
+  return {
+    planState,
+    expiresAtIso,
+    daysRemaining,
+    isExpired,
+  };
+}

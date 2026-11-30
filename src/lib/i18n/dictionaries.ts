@@ -81,6 +81,7 @@ export interface Dictionary {
     services: string;
     barbers: string;
     clients: string;
+    billing: string;
     settings: string;
     welcomeTitle: string;
     welcomeSubtitle: string;
@@ -193,6 +194,39 @@ export interface Dictionary {
       verifiedBadge: string;
       pendingBadge: string;
       rejectedBadge: string;
+      telegramSectionTitle: string;
+      telegramSectionDesc: string;
+      telegramChatIdLabel: string;
+      telegramChatIdPlaceholder: string;
+      telegramStep1: string;
+      telegramStep2: string;
+      telegramStep3: string;
+    };
+    billingPage: {
+      title: string;
+      subtitle: string;
+      currentPlanTitle: string;
+      planTrial: string;
+      planActive: string;
+      planExpired: string;
+      daysRemaining: string;
+      expiresOn: string;
+      noExpiryYet: string;
+      pricingTitle: string;
+      monthlyPrice: string;
+      perMonth: string;
+      planFeature1: string;
+      planFeature2: string;
+      planFeature3: string;
+      paymentMethodsTitle: string;
+      cardTransferTitle: string;
+      cardTransferDesc: string;
+      copyCard: string;
+      copied: string;
+      telegramRenewTitle: string;
+      telegramRenewDesc: string;
+      sendReceiptBtn: string;
+      shopIdLabel: string;
     };
     barbersPage: {
       title: string;
@@ -496,6 +530,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       services: "Xizmatlar",
       barbers: "Ustalar",
       clients: "Mijozlar",
+      billing: "Obuna va to'lov",
       settings: "Profil",
       welcomeTitle: "Barbershop boshqaruv paneli",
       welcomeSubtitle:
@@ -622,6 +657,40 @@ export const dictionaries: Record<Locale, Dictionary> = {
         verifiedBadge: "Tasdiqlangan",
         pendingBadge: "Tekshiruvda",
         rejectedBadge: "Rad etilgan",
+        telegramSectionTitle: "Telegram bildirishnomalari",
+        telegramSectionDesc:
+          "Yangi bronlar, bekor qilishlar va tasdiqlash haqida Telegram orqali tezkor xabar oling.",
+        telegramChatIdLabel: "Telegram Chat ID",
+        telegramChatIdPlaceholder: "Masalan: 123456789",
+        telegramStep1: "1. Telegramda BRONIM botini oching va /start bosing.",
+        telegramStep2: "2. @userinfobot ga yozib o'zingizning raqamli Chat ID raqamingizni oling.",
+        telegramStep3: "3. Chat ID ni yuqoriga kiriting va o'zgarishlarni saqlang.",
+      },
+      billingPage: {
+        title: "Obuna va to'lov",
+        subtitle: "Barbershop obuna holatini kuzating va 30 kunlik tarifni osongina uzaytiring.",
+        currentPlanTitle: "Joriy tarif holati",
+        planTrial: "30 kunlik bepul sinov",
+        planActive: "Faol oylik tarif",
+        planExpired: "Muddati tugagan",
+        daysRemaining: "kun qoldi",
+        expiresOn: "Tugash sanasi",
+        noExpiryYet: "Admin tasdiqlagandan so'ng boshlanadi",
+        pricingTitle: "BRONIM Pro oylik tarifi",
+        monthlyPrice: "200 000 UZS",
+        perMonth: "/ oy",
+        planFeature1: "Cheksiz ustalar, xizmatlar va kunlik onlayn bronlar",
+        planFeature2: "Ommaviy katalogda ko'rinish, foto galereya va mijoz sharhlari",
+        planFeature3: "Yangi bron va bekor qilishlar haqida tezkor Telegram xabarlari",
+        paymentMethodsTitle: "To'lov va uzaytirish usullari",
+        cardTransferTitle: "Payme / Click o'tkazmasi (Uzcard / Humo)",
+        cardTransferDesc: "Quyidagi karta raqamiga 200 000 UZS o'tkazing va chekni Telegram orqali yuboring.",
+        copyCard: "Nusxalash",
+        copied: "Nusxalandi!",
+        telegramRenewTitle: "Telegram orqali tezkor faollashtirish",
+        telegramRenewDesc: "To'lov cheki (skrinshot) bilan quyidagi tugmani bosing — saloningiz 30 kunga darhol uzaytiriladi.",
+        sendReceiptBtn: "To'lov chekini Telegram orqali yuborish",
+        shopIdLabel: "Salon ID",
       },
       barbersPage: {
         title: "Ustalar va ish jadvali",
@@ -935,6 +1004,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       services: "Услуги",
       barbers: "Барберы",
       clients: "Клиенты",
+      billing: "Подписка и оплата",
       settings: "Профиль",
       welcomeTitle: "Панель управления барбершопом",
       welcomeSubtitle:
@@ -1061,6 +1131,40 @@ export const dictionaries: Record<Locale, Dictionary> = {
         verifiedBadge: "Проверен",
         pendingBadge: "На проверке",
         rejectedBadge: "Отклонён",
+        telegramSectionTitle: "Уведомления в Telegram",
+        telegramSectionDesc:
+          "Получайте мгновенные уведомления в Telegram о новых записях, отменах и одобрении салона.",
+        telegramChatIdLabel: "Telegram Chat ID",
+        telegramChatIdPlaceholder: "Например: 123456789",
+        telegramStep1: "1. Откройте бота BRONIM в Telegram и нажмите /start.",
+        telegramStep2: "2. Напишите @userinfobot, чтобы узнать свой числовой Chat ID.",
+        telegramStep3: "3. Вставьте Chat ID выше и сохраните профиль.",
+      },
+      billingPage: {
+        title: "Подписка и оплата",
+        subtitle: "Следите за сроком действия тарифа и продлевайте подписку на 30 дней.",
+        currentPlanTitle: "Текущий тариф",
+        planTrial: "30-дневный бесплатный пробный",
+        planActive: "Активный месячный тариф",
+        planExpired: "Срок истёк",
+        daysRemaining: "дн. осталось",
+        expiresOn: "Действует до",
+        noExpiryYet: "Запустится после одобрения администратором",
+        pricingTitle: "Месячный тариф BRONIM Pro",
+        monthlyPrice: "200 000 UZS",
+        perMonth: "/ мес",
+        planFeature1: "Неограниченное число барберов, услуг и онлайн-записей",
+        planFeature2: "Размещение в каталоге, фотогалерея и отзывы клиентов",
+        planFeature3: "Мгновенные Telegram-уведомления о записях и отменах",
+        paymentMethodsTitle: "Способы оплаты и продления",
+        cardTransferTitle: "Перевод Payme / Click (Uzcard / Humo)",
+        cardTransferDesc: "Переведите 200 000 UZS на карту ниже и отправьте чек в Telegram.",
+        copyCard: "Копировать",
+        copied: "Скопировано!",
+        telegramRenewTitle: "Быстрая активация через Telegram",
+        telegramRenewDesc: "Нажмите кнопку ниже, чтобы отправить скриншот чека с ID вашего салона для мгновенного продления.",
+        sendReceiptBtn: "Отправить чек оплаты в Telegram",
+        shopIdLabel: "ID салона",
       },
       barbersPage: {
         title: "Барберы и график работы",
@@ -1374,6 +1478,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       services: "Services",
       barbers: "Barbers",
       clients: "Clients",
+      billing: "Subscription & Billing",
       settings: "Shop Profile",
       welcomeTitle: "Barbershop Dashboard",
       welcomeSubtitle:
@@ -1500,6 +1605,40 @@ export const dictionaries: Record<Locale, Dictionary> = {
         verifiedBadge: "Verified",
         pendingBadge: "Pending Review",
         rejectedBadge: "Rejected",
+        telegramSectionTitle: "Telegram Notifications",
+        telegramSectionDesc:
+          "Receive instant Telegram alerts for new bookings, cancellations, and shop approval.",
+        telegramChatIdLabel: "Telegram Chat ID",
+        telegramChatIdPlaceholder: "e.g. 123456789",
+        telegramStep1: "1. Open the BRONIM Telegram bot and press /start.",
+        telegramStep2: "2. Message @userinfobot on Telegram to get your numeric Chat ID.",
+        telegramStep3: "3. Paste your Chat ID above and save your shop profile.",
+      },
+      billingPage: {
+        title: "Subscription & Billing",
+        subtitle: "Track your plan status, remaining days, and renew your monthly subscription.",
+        currentPlanTitle: "Current Plan Status",
+        planTrial: "30-Day Free Trial",
+        planActive: "Active Monthly Plan",
+        planExpired: "Expired",
+        daysRemaining: "days remaining",
+        expiresOn: "Expires on",
+        noExpiryYet: "Starts once verified by BRONIM Admin",
+        pricingTitle: "BRONIM Pro Monthly Plan",
+        monthlyPrice: "200 000 UZS",
+        perMonth: "/ month",
+        planFeature1: "Unlimited barbers, services, and daily online bookings",
+        planFeature2: "Public marketplace listing, photo gallery, and customer reviews",
+        planFeature3: "Instant Telegram notifications for new bookings and cancellations",
+        paymentMethodsTitle: "Renewal & Payment Options",
+        cardTransferTitle: "Payme / Click Transfer (Uzcard / Humo)",
+        cardTransferDesc: "Transfer 200 000 UZS via Payme or Click to the card below, then send your receipt via Telegram.",
+        copyCard: "Copy",
+        copied: "Copied!",
+        telegramRenewTitle: "Direct Telegram Renewal Request",
+        telegramRenewDesc: "Send your payment screenshot directly to BRONIM support with your shop name and ID pre-filled for instant activation.",
+        sendReceiptBtn: "Send Payment Receipt via Telegram",
+        shopIdLabel: "Shop ID",
       },
       barbersPage: {
         title: "Barbers & Working Hours",

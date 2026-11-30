@@ -22,6 +22,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useI18n } from "@/lib/i18n/provider";
 import { getLocalizedValue } from "@/lib/i18n/helpers";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
+import { sendTelegramNotification } from "@/lib/notifications/telegram";
 import { formatUZS } from "@/lib/uzbekistan/currency";
 import {
   formatUzPhone,
@@ -279,6 +280,38 @@ export default function MyBookingsPage() {
           text: `${t.myBookingsPage.cancelError} (${error.message})`,
         });
         return;
+      }
+
+      const cancelledBooking = bookings.find((b) => b.id === bookingId);
+      if (cancelledBooking) {
+        const shop = shopsMap[cancelledBooking.barbershop_id];
+        const barber = cancelledBooking.barber_id
+          ? barbersMap[cancelledBooking.barber_id]
+          : undefined;
+        const resolvedServices = resolveBookingServices(
+          cancelledBooking,
+          servicesMap
+        );
+        const serviceNames = resolvedServices
+          .map((svc) =>
+            getLocalizedValue({ uz: svc.name_uz, ru: svc.name_ru }, locale)
+          )
+          .join(", ");
+
+        void sendTelegramNotification({
+          event: "booking_cancelled",
+          shopId: cancelledBooking.barbershop_id,
+          shopName: shop?.name,
+          telegramChatId: shop?.telegram_chat_id,
+          customerName: cancelledBooking.customer_name,
+          customerPhone: cancelledBooking.customer_phone,
+          barberName: barber?.name,
+          serviceNames,
+          startTimeIso: getBookingStartIso(cancelledBooking),
+          endTimeIso: getBookingEndIso(cancelledBooking),
+          totalPriceUzs:
+            cancelledBooking.total_price_uzs ?? cancelledBooking.price_uzs ?? 0,
+        });
       }
 
       setBookings((prev) =>

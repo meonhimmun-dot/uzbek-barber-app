@@ -10,6 +10,7 @@ import {
   Sparkles,
   UserCheck,
   Store,
+  CreditCard,
   ArrowLeft,
   Clock,
   AlertTriangle,
@@ -52,6 +53,7 @@ export default function BizLayout({ children }: { children: React.ReactNode }) {
     { href: "/biz/calendar", label: t.biz.calendar, icon: CalendarDays, exact: false },
     { href: "/biz/barbers", label: t.biz.barbers, icon: Scissors, exact: false },
     { href: "/biz/services", label: t.biz.services, icon: Sparkles, exact: false },
+    { href: "/biz/billing", label: t.biz.billing, icon: CreditCard, exact: false },
     { href: "/biz/settings", label: t.biz.settings, icon: Store, exact: false },
   ];
 
@@ -191,7 +193,7 @@ export default function BizLayout({ children }: { children: React.ReactNode }) {
         aria-label="Mobile business navigation"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 backdrop-blur-md md:hidden"
       >
-        <div className="grid grid-cols-5">
+        <div className="grid grid-cols-6">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = isItemActive(item.href, item.exact);

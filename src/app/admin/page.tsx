@@ -26,6 +26,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { isAdminEmail } from "@/lib/auth/admin";
 import { isShopSubscriptionExpired } from "@/lib/biz/subscription";
+import { sendTelegramNotification } from "@/lib/notifications/telegram";
 import { formatUzPhone } from "@/lib/uzbekistan/phone";
 import { formatTashkentDate } from "@/lib/uzbekistan/timezone";
 import type { Barbershop } from "@/types/database";
@@ -268,6 +269,17 @@ export default function SuperAdminPage() {
       }
 
       setFeedback({ type: "success", text: successLabel });
+
+      if (action === "approve_trial") {
+        void sendTelegramNotification({
+          event: "shop_approved",
+          shopId: shop.id,
+          shopName: shop.name,
+          telegramChatId: shop.telegram_chat_id,
+          trialEndsAt: payload.trial_ends_at as string | undefined,
+        });
+      }
+
       setConfirmState(null);
       setRejectionReason("");
     } catch (err) {

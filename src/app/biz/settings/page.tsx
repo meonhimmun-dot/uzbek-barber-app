@@ -14,11 +14,13 @@ import {
   Link2,
   Upload,
   FileCheck2,
+  Send,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useI18n } from "@/lib/i18n/provider";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { slugifyShopName, useOwnerShop } from "@/lib/biz/use-owner-shop";
+import { sendTelegramNotification } from "@/lib/notifications/telegram";
 import {
   formatUzPhone,
   isValidUzPhone,
@@ -85,6 +87,7 @@ export default function BizSettingsPage() {
   const [socialOrMapLink, setSocialOrMapLink] = useState("");
   const [verificationProofUrl, setVerificationProofUrl] = useState("");
   const [uploadingProof, setUploadingProof] = useState(false);
+  const [telegramChatId, setTelegramChatId] = useState("");
   const [descriptionUz, setDescriptionUz] = useState("");
   const [descriptionRu, setDescriptionRu] = useState("");
 
@@ -108,6 +111,7 @@ export default function BizSettingsPage() {
       setVerificationProofUrl(
         shop.verification_proof_url ?? shop.cover_image_url ?? ""
       );
+      setTelegramChatId(shop.telegram_chat_id ?? "");
       setDescriptionUz(shop.description_uz ?? "");
       setDescriptionRu(shop.description_ru ?? "");
     }
@@ -239,6 +243,7 @@ export default function BizSettingsPage() {
         phone: normalizedPhone,
         social_or_map_link: trimmedSocialLink,
         verification_proof_url: trimmedProofUrl || null,
+        telegram_chat_id: telegramChatId.trim() || null,
         description_uz: descriptionUz.trim() || null,
         description_ru: descriptionRu.trim() || null,
       };
@@ -276,10 +281,20 @@ export default function BizSettingsPage() {
           return;
         }
 
-        setShop(data as Barbershop);
-        setSlug((data as Barbershop).slug);
+        const createdShop = data as Barbershop;
+        setShop(createdShop);
+        setSlug(createdShop.slug);
         setSlugTouched(true);
         setSuccess(t.biz.settingsPage.createdMessage);
+
+        void sendTelegramNotification({
+          event: "new_shop",
+          shopId: createdShop.id,
+          shopName: createdShop.name,
+          city: createdShop.city,
+          phone: createdShop.phone,
+          socialOrMapLink: createdShop.social_or_map_link,
+        });
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : t.biz.common.genericError);
@@ -606,6 +621,40 @@ export default function BizSettingsPage() {
                     )}
                   </Button>
                 )}
+              </div>
+            </div>
+
+            {/* Telegram Notifications */}
+            <div className="space-y-3 rounded-xl border border-sky-500/25 bg-sky-500/5 p-4">
+              <div className="flex items-start gap-2.5">
+                <Send className="mt-0.5 h-4 w-4 shrink-0 text-sky-400" />
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-sky-300">
+                    {t.biz.settingsPage.telegramSectionTitle}
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {t.biz.settingsPage.telegramSectionDesc}
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="telegram-chat-id">
+                  {t.biz.settingsPage.telegramChatIdLabel}
+                </Label>
+                <Input
+                  id="telegram-chat-id"
+                  value={telegramChatId}
+                  onChange={(e) => setTelegramChatId(e.target.value)}
+                  placeholder={t.biz.settingsPage.telegramChatIdPlaceholder}
+                  className="font-mono text-sm"
+                />
+              </div>
+
+              <div className="space-y-1 rounded-lg border border-border/70 bg-card/60 p-3 text-[11px] text-muted-foreground">
+                <p>{t.biz.settingsPage.telegramStep1}</p>
+                <p>{t.biz.settingsPage.telegramStep2}</p>
+                <p>{t.biz.settingsPage.telegramStep3}</p>
               </div>
             </div>
 
