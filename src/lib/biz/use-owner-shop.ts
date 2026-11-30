@@ -28,7 +28,8 @@ export function slugifyShopName(input: string): string {
 
 export function useOwnerShop() {
   const [user, setUser] = useState<User | null>(null);
-  const [shop, setShop] = useState<Barbershop | null>(null);
+  const [shops, setShops] = useState<Barbershop[]>([]);
+  const [selectedShopId, setSelectedShopId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -44,7 +45,8 @@ export function useOwnerShop() {
 
       if (authError) {
         setUser(null);
-        setShop(null);
+        setShops([]);
+        setSelectedShopId(null);
         setLoading(false);
         return;
       }
@@ -52,21 +54,27 @@ export function useOwnerShop() {
       setUser(authUser);
 
       if (!authUser) {
-        setShop(null);
+        setShops([]);
+        setSelectedShopId(null);
         setLoading(false);
         return;
       }
 
-      const { data: shopData, error: shopError } = await supabase
+      const { data: shopsData, error: shopError } = await supabase
         .from("barbershops")
         .select("*")
         .eq("owner_id", authUser.id)
-        .maybeSingle();
+        .order("created_at", { ascending: true });
 
       if (shopError) {
         setError(shopError.message);
       } else {
-        setShop((shopData as Barbershop | null) ?? null);
+        const list = (shopsData as Barbershop[] | null) ?? [];
+        setShops(list);
+        setSelectedShopId((prev) => {
+          if (prev && list.some((s) => s.id === prev)) return prev;
+          return list[0]?.id ?? null;
+        });
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load barbershop");
@@ -79,9 +87,33 @@ export function useOwnerShop() {
     void load();
   }, [load]);
 
+  const shop =
+    shops.find((s) => s.id === selectedShopId) ?? shops[0] ?? null;
+
+  const setShop = useCallback((next: Barbershop | null) => {
+    if (!next) {
+      setShops([]);
+      setSelectedShopId(null);
+      return;
+    }
+    setShops((prev) => {
+      const exists = prev.some((s) => s.id === next.id);
+      return exists
+        ? prev.map((s) => (s.id === next.id ? next : s))
+        : [...prev, next];
+    });
+    setSelectedShopId(next.id);
+  }, []);
+
+  const selectShop = useCallback((shopId: string) => {
+    setSelectedShopId(shopId);
+  }, []);
+
   return {
     user,
     shop,
+    shops,
+    selectShop,
     setShop,
     loading,
     error,

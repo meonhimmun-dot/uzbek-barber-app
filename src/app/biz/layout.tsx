@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/provider";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { AuthUserMenu } from "@/components/auth-user-menu";
 import { cn } from "@/lib/utils";
 
 export default function BizLayout({ children }: { children: React.ReactNode }) {
@@ -97,14 +98,9 @@ export default function BizLayout({ children }: { children: React.ReactNode }) {
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <LanguageSwitcher />
-            <Link
-              href="/"
-              className="text-xs font-medium text-muted-foreground hover:text-foreground md:hidden"
-            >
-              {t.biz.backToMarketplace}
-            </Link>
+            <AuthUserMenu variant="biz" />
           </div>
         </header>
 

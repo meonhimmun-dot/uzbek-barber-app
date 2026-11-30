@@ -40,10 +40,25 @@ export interface Barbershop {
   phone: string | null;
   description_uz: string | null;
   description_ru: string | null;
+  cover_image_url?: string | null;
+  gallery_urls?: string[] | null;
   is_active?: boolean;
+  is_approved?: boolean;
   rating?: number | null;
   created_at?: string;
   updated_at?: string;
+}
+
+export interface ReviewRecord {
+  id: string;
+  barbershop_id: string;
+  booking_id?: string | null;
+  customer_id?: string | null;
+  customer_name?: string | null;
+  reviewer_name?: string | null;
+  rating: number;
+  comment?: string | null;
+  created_at?: string;
 }
 
 export type BarberLevel = "junior" | "senior" | "top";
@@ -82,6 +97,23 @@ export interface Service {
   updated_at?: string;
 }
 
+export type BookingStatus =
+  | "pending"
+  | "confirmed"
+  | "completed"
+  | "cancelled"
+  | "no_show"
+  | "blocked";
+
+export interface BookingServiceRecord {
+  id?: string;
+  booking_id: string;
+  service_id: string;
+  price_uzs?: number | null;
+  duration_minutes?: number | null;
+  service?: Service | null;
+}
+
 export interface BookingRecord {
   id: string;
   barbershop_id: string;
@@ -96,6 +128,8 @@ export interface BookingRecord {
   end_time?: string | null;
   price_uzs?: number | null;
   total_price_uzs?: number | null;
+  notes?: string | null;
   status: string;
+  booking_services?: BookingServiceRecord[];
   created_at?: string;
 }

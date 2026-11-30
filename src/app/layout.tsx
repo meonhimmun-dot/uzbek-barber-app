@@ -5,9 +5,20 @@ import { I18nProvider, LOCALE_COOKIE_NAME } from "@/lib/i18n/provider";
 import type { Locale } from "@/lib/i18n/dictionaries";
 
 export const metadata: Metadata = {
-  title: "UstaBook — Barbershop Booking Platform for Uzbekistan",
+  title: {
+    default: "BRONIM — Barbershop Booking Platform for Uzbekistan",
+    template: "%s | BRONIM",
+  },
+  applicationName: "BRONIM",
   description:
-    "Discover top barbershops across Uzbekistan, compare transparent UZS pricing, and book appointments in Asia/Tashkent time.",
+    "Discover top barbershops across Uzbekistan on BRONIM, compare transparent UZS pricing, and book appointments in Asia/Tashkent time.",
+  openGraph: {
+    title: "BRONIM — Barbershop Booking Platform for Uzbekistan",
+    description:
+      "Discover top barbershops across Uzbekistan on BRONIM, compare transparent UZS pricing, and book appointments in Asia/Tashkent time.",
+    siteName: "BRONIM",
+    type: "website",
+  },
 };
 
 export default async function RootLayout({

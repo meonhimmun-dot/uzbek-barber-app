@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Scissors, LayoutDashboard } from "lucide-react";
 import { useI18n } from "@/lib/i18n/provider";
 import { LanguageSwitcher } from "@/components/language-switcher";
-import { Button } from "@/components/ui/button";
+import { AuthUserMenu } from "@/components/auth-user-menu";
 
 export function SiteHeader() {
   const { t } = useI18n();
@@ -47,12 +47,7 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-2 sm:gap-3">
           <LanguageSwitcher />
-          <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
-            <Link href="/login">{t.nav.login}</Link>
-          </Button>
-          <Button asChild size="sm">
-            <Link href="/register">{t.nav.register}</Link>
-          </Button>
+          <AuthUserMenu variant="marketplace" />
         </div>
       </div>
     </header>

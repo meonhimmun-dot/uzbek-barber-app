@@ -12,6 +12,11 @@ export interface Dictionary {
     register: string;
     dashboard: string;
     signOut: string;
+    myBookings: string;
+    businessPortal: string;
+    roleOwner: string;
+    roleCustomer: string;
+    signingOut: string;
   };
   home: {
     badge: string;
@@ -30,6 +35,14 @@ export interface Dictionary {
     ownerCtaTitle: string;
     ownerCtaSubtitle: string;
     ownerCtaButton: string;
+    allCities: string;
+    clearFilters: string;
+    noShopsTitle: string;
+    noShopsDesc: string;
+    reviewsWord: string;
+    noReviewsYet: string;
+    loadingShops: string;
+    shopsFound: string;
   };
   auth: {
     loginTitle: string;
@@ -86,6 +99,8 @@ export interface Dictionary {
     statusPending: string;
     statusCompleted: string;
     statusCancelled: string;
+    statusNoShow: string;
+    statusBlocked: string;
     common: {
       loading: string;
       save: string;
@@ -137,6 +152,18 @@ export interface Dictionary {
       createdMessage: string;
       nameRequired: string;
       slugRequired: string;
+      galleryTitle: string;
+      gallerySubtitle: string;
+      uploadPhotos: string;
+      uploading: string;
+      setAsCover: string;
+      coverBadge: string;
+      deletePhoto: string;
+      emptyGallery: string;
+      gallerySaved: string;
+      photoDeleted: string;
+      uploadError: string;
+      saveShopFirstForGallery: string;
     };
     barbersPage: {
       title: string;
@@ -200,14 +227,143 @@ export interface Dictionary {
       emptyTitle: string;
       emptyDesc: string;
       allBookings: string;
+      today: string;
+      prevDay: string;
+      nextDay: string;
+      newBooking: string;
+      selectShop: string;
+      noBarbersTitle: string;
+      noBarbersDesc: string;
+      goToBarbers: string;
+      clickToBook: string;
+      dayOff: string;
+      blockedSlot: string;
+      walkInClient: string;
+      appointmentsCount: string;
+      modalTitle: string;
+      tabCustomer: string;
+      tabBlock: string;
+      barberLabel: string;
+      startTimeLabel: string;
+      endTimeLabel: string;
+      durationLabel: string;
+      customerNameLabel: string;
+      customerNamePlaceholder: string;
+      customerPhoneLabel: string;
+      servicesLabel: string;
+      noServicesHint: string;
+      selectServicesHint: string;
+      totalDuration: string;
+      totalPrice: string;
+      initialStatusLabel: string;
+      blockReasonLabel: string;
+      blockReasonPlaceholder: string;
+      quickReasons: {
+        lunch: string;
+        errand: string;
+        break: string;
+      };
+      createBookingBtn: string;
+      blockTimeBtn: string;
+      creating: string;
+      barberRequired: string;
+      customerNameRequired: string;
+      phoneInvalid: string;
+      servicesRequired: string;
+      endTimeInvalid: string;
+      drawerTitle: string;
+      blockDrawerTitle: string;
+      customerSection: string;
+      appointmentSection: string;
+      servicesSection: string;
+      totalLabel: string;
+      noServicesListed: string;
+      actionsTitle: string;
+      actionConfirm: string;
+      actionComplete: string;
+      actionNoShow: string;
+      actionCancel: string;
+      actionUnblock: string;
+      updatingStatus: string;
+      overlapError: string;
+      bookingCreated: string;
+      timeBlocked: string;
+      statusUpdated: string;
+      loadError: string;
+      updateError: string;
     };
+  };
+  shopProfile: {
+    backToMarketplace: string;
+    notFoundTitle: string;
+    notFoundDesc: string;
+    tabServices: string;
+    tabBarbers: string;
+    tabReviews: string;
+    galleryTitle: string;
+    aboutTitle: string;
+    bookNowCta: string;
+    noServices: string;
+    noBarbers: string;
+    wizardTitle: string;
+    step1Title: string;
+    step2Title: string;
+    step3Title: string;
+    step4Title: string;
+    anyBarber: string;
+    anyBarberDesc: string;
+    chooseDate: string;
+    availableSlots: string;
+    noSlotsForDate: string;
+    loadingSlots: string;
+    customerName: string;
+    customerNamePlaceholder: string;
+    customerPhone: string;
+    summaryTitle: string;
+    confirmBooking: string;
+    confirming: string;
+    nextStep: string;
+    prevStep: string;
+    bookingConfirmedTitle: string;
+    bookingConfirmedDesc: string;
+    bookAnother: string;
+    viewMyBookings: string;
+    doubleBookingError: string;
+    selectServiceFirst: string;
+    selectSlotFirst: string;
+    nameAndPhoneRequired: string;
+    reviewsTitle: string;
+    noReviewsYet: string;
+    writeReviewTitle: string;
+    yourRating: string;
+    yourName: string;
+    yourNamePlaceholder: string;
+    yourComment: string;
+    yourCommentPlaceholder: string;
+    submitReview: string;
+    submittingReview: string;
+    reviewSubmitted: string;
+    reviewCommentRequired: string;
+    guestReviewer: string;
+    basedOnReviews: string;
+  };
+  myBookingsPage: {
+    title: string;
+    subtitle: string;
+    signInPrompt: string;
+    signInDesc: string;
+    emptyTitle: string;
+    emptyDesc: string;
+    browseShops: string;
+    upcoming: string;
+    past: string;
   };
 }
 
 export const dictionaries: Record<Locale, Dictionary> = {
   uz: {
     brand: {
-      name: "UstaBook",
+      name: "BRONIM",
       tagline: "O'zbekiston bo'ylab barbershoplarga onlayn yozilish",
     },
     nav: {
@@ -217,6 +373,11 @@ export const dictionaries: Record<Locale, Dictionary> = {
       register: "Ro'yxatdan o'tish",
       dashboard: "Boshqaruv paneli",
       signOut: "Chiqish",
+      myBookings: "Mening bronlarim",
+      businessPortal: "Biznes kabineti",
+      roleOwner: "Egasi",
+      roleCustomer: "Mijoz",
+      signingOut: "Chiqilmoqda...",
     },
     home: {
       badge: "Toshkent, Samarqand, Buxoro va butun O'zbekiston",
@@ -238,6 +399,14 @@ export const dictionaries: Record<Locale, Dictionary> = {
       ownerCtaSubtitle:
         "Jadval, ustalar, xizmat narxlari va mijozlarni bitta qulay boshqaruv panelidan boshqaring.",
       ownerCtaButton: "Biznes kabinetini ochish",
+      allCities: "Barcha shaharlar",
+      clearFilters: "Filtrlarni tozalash",
+      noShopsTitle: "Barbershoplar topilmadi",
+      noShopsDesc: "Qidiruv so'zini o'zgartiring yoki boshqa shaharni tanlang.",
+      reviewsWord: "ta sharh",
+      noReviewsYet: "Yangi",
+      loadingShops: "Barbershoplar yuklanmoqda...",
+      shopsFound: "ta barbershop topildi",
     },
     auth: {
       loginTitle: "Hisobingizga kiring",
@@ -299,6 +468,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
       statusPending: "Kutilmoqda",
       statusCompleted: "Yakunlangan",
       statusCancelled: "Bekor qilingan",
+      statusNoShow: "Kelmadi",
+      statusBlocked: "Band qilingan",
       common: {
         loading: "Yuklanmoqda...",
         save: "Saqlash",
@@ -337,7 +508,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         nameLabel: "Barbershop nomi",
         namePlaceholder: "Masalan: Qoraqosh Barber Club",
         slugLabel: "URL manzil (Slug)",
-        slugPrefix: "ustabook.uz/",
+        slugPrefix: "bronim.uz/",
         slugHint: "Avtomatik yaratiladi, faqat lotin harflari, raqamlar va tire.",
         regenerateSlug: "Qayta yaratish",
         cityLabel: "Shahar",
@@ -358,6 +529,19 @@ export const dictionaries: Record<Locale, Dictionary> = {
         createdMessage: "Barbershop muvaffaqiyatli yaratildi!",
         nameRequired: "Barbershop nomini kiriting.",
         slugRequired: "URL slug kiriting.",
+        galleryTitle: "Salon galereyasi va promo rasmlar",
+        gallerySubtitle:
+          "Interyer, soch turmaklari va salon muhitini ko'rsatuvchi rasmlarni yuklang.",
+        uploadPhotos: "Rasmlar yuklash",
+        uploading: "Yuklanmoqda...",
+        setAsCover: "Asosiy rasm qilish",
+        coverBadge: "Asosiy rasm",
+        deletePhoto: "O'chirish",
+        emptyGallery: "Hozircha rasmlar yuklanmagan. Mijozlarni jalb qilish uchun salon rasmlarini qo'shing.",
+        gallerySaved: "Rasmlar muvaffaqiyatli yuklandi.",
+        photoDeleted: "Rasm o'chirildi.",
+        uploadError: "Rasmni yuklashda xatolik yuz berdi.",
+        saveShopFirstForGallery: "Rasm yuklash uchun avval barbershop profilini saqlang.",
       },
       barbersPage: {
         title: "Ustalar va ish jadvali",
@@ -427,16 +611,146 @@ export const dictionaries: Record<Locale, Dictionary> = {
       },
       calendarPage: {
         title: "Bronlar jadvali",
-        subtitle: "Asia/Tashkent (UTC+5) vaqti bo'yicha barcha yozilishlar.",
+        subtitle: "Asia/Tashkent (UTC+5) vaqti bo'yicha kunlik ustalar jadvali.",
         emptyTitle: "Jadvalda bronlar yo'q",
-        emptyDesc: "Yangi mijoz yozilishlari paydo bo'lganda bu yerda ko'rinadi.",
+        emptyDesc: "Bo'sh vaqt katagini bosing yoki yangi bron yarating.",
         allBookings: "Barcha bronlar",
+        today: "Bugun",
+        prevDay: "Oldingi kun",
+        nextDay: "Keyingi kun",
+        newBooking: "+ Yangi bron",
+        selectShop: "Filialni tanlang",
+        noBarbersTitle: "Faol ustalar topilmadi",
+        noBarbersDesc:
+          "Kunlik jadvaldan foydalanish uchun avval kamida bitta faol usta qo'shing.",
+        goToBarbers: "Ustalar bo'limiga o'tish",
+        clickToBook: "Bron qilish uchun bosing",
+        dayOff: "Dam olish",
+        blockedSlot: "Vaqt yopilgan",
+        walkInClient: "Mijoz",
+        appointmentsCount: "ta bron",
+        modalTitle: "Yangi yozuv",
+        tabCustomer: "Mijoz broni",
+        tabBlock: "Vaqtni yopish",
+        barberLabel: "Usta",
+        startTimeLabel: "Boshlanish vaqti",
+        endTimeLabel: "Tugash vaqti",
+        durationLabel: "Davomiyligi",
+        customerNameLabel: "Mijoz ismi",
+        customerNamePlaceholder: "Masalan: Sardor Alimov",
+        customerPhoneLabel: "Telefon raqam (+998)",
+        servicesLabel: "Xizmatlar",
+        noServicesHint: "Hozircha xizmatlar yo'q. Avval Xizmatlar bo'limida qo'shing.",
+        selectServicesHint: "Bir yoki bir nechta xizmatni tanlang",
+        totalDuration: "Umumiy vaqt",
+        totalPrice: "Jami narx",
+        initialStatusLabel: "Holati",
+        blockReasonLabel: "Sabab / izoh",
+        blockReasonPlaceholder: "Masalan: Tushlik tanaffusi yoki shaxsiy ish",
+        quickReasons: {
+          lunch: "Tushlik",
+          errand: "Shaxsiy ish",
+          break: "Tanaffus",
+        },
+        createBookingBtn: "Bronni saqlash",
+        blockTimeBtn: "Vaqtni yopish",
+        creating: "Saqlanmoqda...",
+        barberRequired: "Ustani tanlang.",
+        customerNameRequired: "Mijoz ismini kiriting.",
+        phoneInvalid: "To'liq +998 telefon raqamini kiriting.",
+        servicesRequired: "Kamida bitta xizmatni tanlang.",
+        endTimeInvalid: "Tugash vaqti boshlanish vaqtidan keyin bo'lishi kerak.",
+        drawerTitle: "Bron tafsilotlari",
+        blockDrawerTitle: "Yopilgan vaqt",
+        customerSection: "Mijoz ma'lumotlari",
+        appointmentSection: "Vaqt va usta",
+        servicesSection: "Tanlangan xizmatlar",
+        totalLabel: "Jami summa",
+        noServicesListed: "Xizmatlar ko'rsatilmagan",
+        actionsTitle: "Holatni o'zgartirish",
+        actionConfirm: "Tasdiqlash",
+        actionComplete: "Yakunlash",
+        actionNoShow: "Kelmadi",
+        actionCancel: "Bekor qilish",
+        actionUnblock: "Vaqtni ochish",
+        updatingStatus: "Yangilanmoqda...",
+        overlapError: "Bu vaqt oralig'i mavjud bron bilan ustma-ust tushmoqda",
+        bookingCreated: "Yangi bron muvaffaqiyatli yaratildi.",
+        timeBlocked: "Tanlangan vaqt muvaffaqiyatli yopildi.",
+        statusUpdated: "Bron holati yangilandi.",
+        loadError: "Jadvalni yuklashda xatolik yuz berdi.",
+        updateError: "Holatni yangilashda xatolik yuz berdi.",
       },
+    },
+    shopProfile: {
+      backToMarketplace: "Barcha barbershoplar",
+      notFoundTitle: "Barbershop topilmadi",
+      notFoundDesc: "Ushbu manzil bo'yicha barbershop mavjud emas yoki o'chirilgan.",
+      tabServices: "Xizmatlar",
+      tabBarbers: "Ustalar",
+      tabReviews: "Sharhlar",
+      galleryTitle: "Salon rasmlari",
+      aboutTitle: "Barbershop haqida",
+      bookNowCta: "Onlayn bron qilish",
+      noServices: "Hozircha xizmatlar qo'shilmagan.",
+      noBarbers: "Hozircha faol ustalar mavjud emas.",
+      wizardTitle: "Onlayn yozilish",
+      step1Title: "1. Xizmatlarni tanlang",
+      step2Title: "2. Usta va sana",
+      step3Title: "3. Bo'sh vaqtni tanlang",
+      step4Title: "4. Tasdiqlash",
+      anyBarber: "Istalgan bo'sh usta",
+      anyBarberDesc: "Eng qulay vaqtdagi bo'sh usta avtomatik tanlanadi",
+      chooseDate: "Sanani tanlang",
+      availableSlots: "Bo'sh vaqtlar (Asia/Tashkent)",
+      noSlotsForDate: "Ushbu sana uchun bo'sh vaqt topilmadi. Boshqa kunni tanlang.",
+      loadingSlots: "Bo'sh vaqtlar hisoblanmoqda...",
+      customerName: "Ismingiz",
+      customerNamePlaceholder: "Masalan: Azizbek Karimov",
+      customerPhone: "Telefon raqamingiz (+998)",
+      summaryTitle: "Bron tafsilotlari",
+      confirmBooking: "Bronni tasdiqlash",
+      confirming: "Bron qilinmoqda...",
+      nextStep: "Keyingi",
+      prevStep: "Orqaga",
+      bookingConfirmedTitle: "Broningiz tasdiqlandi!",
+      bookingConfirmedDesc: "Sizni belgilangan vaqtda barbershopda kutamiz.",
+      bookAnother: "Yana bron qilish",
+      viewMyBookings: "Mening bronlarim",
+      doubleBookingError: "Bu vaqt oralig'i hozirgina band qilindi. Iltimos, boshqa vaqt tanlang.",
+      selectServiceFirst: "Kamida bitta xizmatni tanlang.",
+      selectSlotFirst: "Bo'sh vaqtni tanlang.",
+      nameAndPhoneRequired: "Ismingiz va to'g'ri +998 raqamingizni kiriting.",
+      reviewsTitle: "Mijozlar sharhlari",
+      noReviewsYet: "Hozircha sharhlar yo'q. Birinchi bo'lib fikr qoldiring!",
+      writeReviewTitle: "Sharh qoldirish",
+      yourRating: "Bahoyingiz",
+      yourName: "Ismingiz",
+      yourNamePlaceholder: "Masalan: Jasur",
+      yourComment: "Fikringiz",
+      yourCommentPlaceholder: "Xizmat sifati, usta mahorati va salon muhiti haqida yozing...",
+      submitReview: "Sharhni yuborish",
+      submittingReview: "Yuborilmoqda...",
+      reviewSubmitted: "Sharhingiz muvaffaqiyatli qo'shildi!",
+      reviewCommentRequired: "Iltimos, sharh matnini yozing.",
+      guestReviewer: "Mijoz",
+      basedOnReviews: "ta sharh asosida",
+    },
+    myBookingsPage: {
+      title: "Mening bronlarim",
+      subtitle: "Asia/Tashkent (UTC+5) vaqti bo'yicha barcha yozilishlaringiz.",
+      signInPrompt: "Bronlaringizni ko'rish uchun tizimga kiring",
+      signInDesc: "Onlayn yozilishlaringiz tarixi va kelgusi tashriflarni kuzatish uchun hisobingizga kiring.",
+      emptyTitle: "Hozircha bronlaringiz yo'q",
+      emptyDesc: "Barbershoplarni ko'rib chiqing va o'zingizga qulay vaqtga yoziling.",
+      browseShops: "Barbershoplarni ko'rish",
+      upcoming: "Kelgusi bronlar",
+      past: "O'tgan bronlar",
     },
   },
   ru: {
     brand: {
-      name: "UstaBook",
+      name: "BRONIM",
       tagline: "Онлайн-запись в барбершопы по всему Узбекистану",
     },
     nav: {
@@ -446,6 +760,11 @@ export const dictionaries: Record<Locale, Dictionary> = {
       register: "Регистрация",
       dashboard: "Кабинет владельца",
       signOut: "Выйти",
+      myBookings: "Мои записи",
+      businessPortal: "Кабинет бизнеса",
+      roleOwner: "Владелец",
+      roleCustomer: "Клиент",
+      signingOut: "Выход...",
     },
     home: {
       badge: "Ташкент, Самарканд, Бухара и весь Узбекистан",
@@ -467,6 +786,14 @@ export const dictionaries: Record<Locale, Dictionary> = {
       ownerCtaSubtitle:
         "Ведите расписание, команду барберов, прайс-лист и базу клиентов в одной удобной системе.",
       ownerCtaButton: "Открыть кабинет бизнеса",
+      allCities: "Все города",
+      clearFilters: "Сбросить фильтры",
+      noShopsTitle: "Барбершопы не найдены",
+      noShopsDesc: "Измените поисковый запрос или выберите другой город.",
+      reviewsWord: "отз.",
+      noReviewsYet: "Новый",
+      loadingShops: "Загрузка барбершопов...",
+      shopsFound: "барбершопов найдено",
     },
     auth: {
       loginTitle: "Вход в аккаунт",
@@ -528,6 +855,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
       statusPending: "Ожидает",
       statusCompleted: "Завершено",
       statusCancelled: "Отменено",
+      statusNoShow: "Неявка",
+      statusBlocked: "Заблокировано",
       common: {
         loading: "Загрузка...",
         save: "Сохранить",
@@ -566,7 +895,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         nameLabel: "Название барбершопа",
         namePlaceholder: "Например: Qoraqosh Barber Club",
         slugLabel: "URL-адрес (Slug)",
-        slugPrefix: "ustabook.uz/",
+        slugPrefix: "bronim.uz/",
         slugHint: "Генерируется автоматически — латиница, цифры и дефис.",
         regenerateSlug: "Сгенерировать",
         cityLabel: "Город",
@@ -587,6 +916,19 @@ export const dictionaries: Record<Locale, Dictionary> = {
         createdMessage: "Барбершоп успешно создан!",
         nameRequired: "Введите название барбершопа.",
         slugRequired: "Введите URL-адрес (slug).",
+        galleryTitle: "Галерея и промо-фото салона",
+        gallerySubtitle:
+          "Загрузите фотографии интерьера, стрижек и атмосферы вашего барбершопа.",
+        uploadPhotos: "Загрузить фото",
+        uploading: "Загрузка...",
+        setAsCover: "Сделать обложкой",
+        coverBadge: "Обложка",
+        deletePhoto: "Удалить",
+        emptyGallery: "Фотографии ещё не загружены. Добавьте снимки салона, чтобы привлечь клиентов.",
+        gallerySaved: "Фотографии успешно загружены.",
+        photoDeleted: "Фотография удалена.",
+        uploadError: "Не удалось загрузить фото.",
+        saveShopFirstForGallery: "Сначала сохраните профиль барбершопа, чтобы загрузить фотографии.",
       },
       barbersPage: {
         title: "Барберы и график работы",
@@ -656,25 +998,160 @@ export const dictionaries: Record<Locale, Dictionary> = {
       },
       calendarPage: {
         title: "Расписание записей",
-        subtitle: "Все бронирования по времени Asia/Tashkent (UTC+5).",
+        subtitle: "Ежедневная сетка мастеров по времени Asia/Tashkent (UTC+5).",
         emptyTitle: "Записей пока нет",
-        emptyDesc: "Новые онлайн-записи клиентов появятся в этом расписании.",
+        emptyDesc: "Нажмите на свободный слот или создайте новую запись.",
         allBookings: "Все записи",
+        today: "Сегодня",
+        prevDay: "Предыдущий день",
+        nextDay: "Следующий день",
+        newBooking: "+ Новая запись",
+        selectShop: "Выберите филиал",
+        noBarbersTitle: "Нет активных барберов",
+        noBarbersDesc:
+          "Добавьте хотя бы одного активного мастера, чтобы пользоваться календарём.",
+        goToBarbers: "Перейти к барберам",
+        clickToBook: "Нажмите для записи",
+        dayOff: "Выходной",
+        blockedSlot: "Время закрыто",
+        walkInClient: "Клиент",
+        appointmentsCount: "зап.",
+        modalTitle: "Новая запись",
+        tabCustomer: "Запись клиента",
+        tabBlock: "Закрыть время",
+        barberLabel: "Барбер",
+        startTimeLabel: "Время начала",
+        endTimeLabel: "Время окончания",
+        durationLabel: "Длительность",
+        customerNameLabel: "Имя клиента",
+        customerNamePlaceholder: "Например: Сардор Алимов",
+        customerPhoneLabel: "Телефон (+998)",
+        servicesLabel: "Услуги",
+        noServicesHint: "Услуги не добавлены. Сначала добавьте их в разделе «Услуги».",
+        selectServicesHint: "Выберите одну или несколько услуг",
+        totalDuration: "Общее время",
+        totalPrice: "Итого",
+        initialStatusLabel: "Статус",
+        blockReasonLabel: "Причина / комментарий",
+        blockReasonPlaceholder: "Например: Обеденный перерыв или личные дела",
+        quickReasons: {
+          lunch: "Обед",
+          errand: "Личные дела",
+          break: "Перерыв",
+        },
+        createBookingBtn: "Сохранить запись",
+        blockTimeBtn: "Закрыть слот",
+        creating: "Сохранение...",
+        barberRequired: "Выберите барбера.",
+        customerNameRequired: "Введите имя клиента.",
+        phoneInvalid: "Введите корректный номер +998.",
+        servicesRequired: "Выберите хотя бы одну услугу.",
+        endTimeInvalid: "Время окончания должно быть позже начала.",
+        drawerTitle: "Детали записи",
+        blockDrawerTitle: "Закрытый слот",
+        customerSection: "Клиент",
+        appointmentSection: "Время и мастер",
+        servicesSection: "Выбранные услуги",
+        totalLabel: "Итоговая сумма",
+        noServicesListed: "Услуги не указаны",
+        actionsTitle: "Изменить статус",
+        actionConfirm: "Подтвердить",
+        actionComplete: "Завершить",
+        actionNoShow: "Не пришёл",
+        actionCancel: "Отменить",
+        actionUnblock: "Открыть слот",
+        updatingStatus: "Обновление...",
+        overlapError: "Этот временной слот пересекается с существующей записью",
+        bookingCreated: "Запись успешно создана.",
+        timeBlocked: "Временной слот успешно закрыт.",
+        statusUpdated: "Статус записи обновлён.",
+        loadError: "Не удалось загрузить расписание.",
+        updateError: "Не удалось обновить статус.",
       },
+    },
+    shopProfile: {
+      backToMarketplace: "Все барбершопы",
+      notFoundTitle: "Барбершоп не найден",
+      notFoundDesc: "Барбершоп по этому адресу не существует или был удалён.",
+      tabServices: "Услуги",
+      tabBarbers: "Барберы",
+      tabReviews: "Отзывы",
+      galleryTitle: "Фотогалерея салона",
+      aboutTitle: "О барбершопе",
+      bookNowCta: "Записаться онлайн",
+      noServices: "Услуги пока не добавлены.",
+      noBarbers: "Активные барберы пока не добавлены.",
+      wizardTitle: "Онлайн-запись",
+      step1Title: "1. Выберите услуги",
+      step2Title: "2. Барбер и дата",
+      step3Title: "3. Выберите время",
+      step4Title: "4. Подтверждение",
+      anyBarber: "Любой свободный барбер",
+      anyBarberDesc: "Мы автоматически подберём свободного мастера на выбранное время",
+      chooseDate: "Выберите дату",
+      availableSlots: "Свободные слоты (Asia/Tashkent)",
+      noSlotsForDate: "На эту дату свободных слотов нет. Выберите другой день.",
+      loadingSlots: "Подбираем свободные слоты...",
+      customerName: "Ваше имя",
+      customerNamePlaceholder: "Например: Азизбек Каримов",
+      customerPhone: "Ваш телефон (+998)",
+      summaryTitle: "Детали записи",
+      confirmBooking: "Подтвердить запись",
+      confirming: "Оформляем...",
+      nextStep: "Далее",
+      prevStep: "Назад",
+      bookingConfirmedTitle: "Запись подтверждена!",
+      bookingConfirmedDesc: "Ждём вас в барбершопе в выбранное время.",
+      bookAnother: "Записаться ещё раз",
+      viewMyBookings: "Мои записи",
+      doubleBookingError: "Этот слот только что заняли. Пожалуйста, выберите другое время.",
+      selectServiceFirst: "Выберите хотя бы одну услугу.",
+      selectSlotFirst: "Выберите удобное время.",
+      nameAndPhoneRequired: "Введите имя и корректный номер +998.",
+      reviewsTitle: "Отзывы клиентов",
+      noReviewsYet: "Отзывов пока нет. Оставьте первый отзыв!",
+      writeReviewTitle: "Написать отзыв",
+      yourRating: "Ваша оценка",
+      yourName: "Ваше имя",
+      yourNamePlaceholder: "Например: Жасур",
+      yourComment: "Ваш комментарий",
+      yourCommentPlaceholder: "Поделитесь впечатлениями о стрижке, мастере и атмосфере...",
+      submitReview: "Отправить отзыв",
+      submittingReview: "Отправка...",
+      reviewSubmitted: "Спасибо! Ваш отзыв опубликован.",
+      reviewCommentRequired: "Пожалуйста, напишите текст отзыва.",
+      guestReviewer: "Клиент",
+      basedOnReviews: "на основе отзывов:",
+    },
+    myBookingsPage: {
+      title: "Мои записи",
+      subtitle: "Все ваши бронирования по времени Asia/Tashkent (UTC+5).",
+      signInPrompt: "Войдите, чтобы увидеть свои записи",
+      signInDesc: "Авторизуйтесь, чтобы просматривать предстоящие и прошлые визиты.",
+      emptyTitle: "У вас пока нет записей",
+      emptyDesc: "Выберите барбершоп и запишитесь онлайн на удобное время.",
+      browseShops: "Найти барбершоп",
+      upcoming: "Предстоящие",
+      past: "Прошедшие",
     },
   },
   en: {
     brand: {
-      name: "UstaBook",
+      name: "BRONIM",
       tagline: "Online barbershop booking across Uzbekistan",
     },
     nav: {
       discover: "Barbershops",
       forBusiness: "For Business",
-      login: "Log in",
-      register: "Sign up",
+      login: "Sign In",
+      register: "Sign Up",
       dashboard: "Owner Dashboard",
-      signOut: "Sign out",
+      signOut: "Log out",
+      myBookings: "My Bookings",
+      businessPortal: "Business Portal",
+      roleOwner: "Owner",
+      roleCustomer: "Customer",
+      signingOut: "Signing out...",
     },
     home: {
       badge: "Tashkent, Samarkand, Bukhara & all of Uzbekistan",
@@ -696,6 +1173,14 @@ export const dictionaries: Record<Locale, Dictionary> = {
       ownerCtaSubtitle:
         "Manage your schedule, barbers, service menu, and clients from one clean business dashboard.",
       ownerCtaButton: "Open Business Portal",
+      allCities: "All cities",
+      clearFilters: "Clear filters",
+      noShopsTitle: "No barbershops found",
+      noShopsDesc: "Try adjusting your search query or choosing another city.",
+      reviewsWord: "reviews",
+      noReviewsYet: "New",
+      loadingShops: "Loading barbershops...",
+      shopsFound: "barbershops found",
     },
     auth: {
       loginTitle: "Sign in to your account",
@@ -757,6 +1242,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
       statusPending: "Pending",
       statusCompleted: "Completed",
       statusCancelled: "Cancelled",
+      statusNoShow: "No-Show",
+      statusBlocked: "Blocked",
       common: {
         loading: "Loading...",
         save: "Save",
@@ -795,7 +1282,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         nameLabel: "Barbershop name",
         namePlaceholder: "e.g. Qoraqosh Barber Club",
         slugLabel: "URL Slug",
-        slugPrefix: "ustabook.uz/",
+        slugPrefix: "bronim.uz/",
         slugHint: "Auto-generated from name. Lowercase letters, numbers, and hyphens only.",
         regenerateSlug: "Auto-generate",
         cityLabel: "City",
@@ -816,6 +1303,19 @@ export const dictionaries: Record<Locale, Dictionary> = {
         createdMessage: "Barbershop created successfully!",
         nameRequired: "Please enter your barbershop name.",
         slugRequired: "Please enter a valid URL slug.",
+        galleryTitle: "Shop Gallery & Promotional Photos",
+        gallerySubtitle:
+          "Upload photos of your interior, haircuts, and barbershop atmosphere.",
+        uploadPhotos: "Upload photos",
+        uploading: "Uploading...",
+        setAsCover: "Set as cover",
+        coverBadge: "Cover photo",
+        deletePhoto: "Delete",
+        emptyGallery: "No photos uploaded yet. Add shop photos to stand out in the marketplace.",
+        gallerySaved: "Photos uploaded successfully.",
+        photoDeleted: "Photo removed.",
+        uploadError: "Failed to upload photo.",
+        saveShopFirstForGallery: "Save your shop profile first to upload gallery photos.",
       },
       barbersPage: {
         title: "Barbers & Working Hours",
@@ -885,11 +1385,141 @@ export const dictionaries: Record<Locale, Dictionary> = {
       },
       calendarPage: {
         title: "Booking Calendar",
-        subtitle: "All scheduled appointments in Asia/Tashkent (UTC+5) time.",
+        subtitle: "Daily barber schedule in Asia/Tashkent (UTC+5) time.",
         emptyTitle: "No appointments scheduled",
-        emptyDesc: "New client bookings will appear in your calendar here.",
+        emptyDesc: "Click any open time slot or create a new booking.",
         allBookings: "All appointments",
+        today: "Today",
+        prevDay: "Previous day",
+        nextDay: "Next day",
+        newBooking: "+ New Booking",
+        selectShop: "Select shop",
+        noBarbersTitle: "No active barbers",
+        noBarbersDesc:
+          "Add at least one active barber to start managing daily appointments.",
+        goToBarbers: "Go to Barbers",
+        clickToBook: "Click to book",
+        dayOff: "Day off",
+        blockedSlot: "Blocked Time",
+        walkInClient: "Walk-in Client",
+        appointmentsCount: "bookings",
+        modalTitle: "New Appointment",
+        tabCustomer: "Customer Booking",
+        tabBlock: "Block Time",
+        barberLabel: "Barber",
+        startTimeLabel: "Start time",
+        endTimeLabel: "End time",
+        durationLabel: "Duration",
+        customerNameLabel: "Customer name",
+        customerNamePlaceholder: "e.g. Sardor Alimov",
+        customerPhoneLabel: "Phone number (+998)",
+        servicesLabel: "Services",
+        noServicesHint: "No services found. Add services in the Services tab first.",
+        selectServicesHint: "Select one or more services",
+        totalDuration: "Total duration",
+        totalPrice: "Total price",
+        initialStatusLabel: "Status",
+        blockReasonLabel: "Reason / note",
+        blockReasonPlaceholder: "e.g. Lunch break or personal errand",
+        quickReasons: {
+          lunch: "Lunch break",
+          errand: "Personal errand",
+          break: "Short break",
+        },
+        createBookingBtn: "Save booking",
+        blockTimeBtn: "Block time",
+        creating: "Saving...",
+        barberRequired: "Please select a barber.",
+        customerNameRequired: "Please enter the customer's name.",
+        phoneInvalid: "Please enter a valid +998 phone number.",
+        servicesRequired: "Please select at least one service.",
+        endTimeInvalid: "End time must be after start time.",
+        drawerTitle: "Booking Details",
+        blockDrawerTitle: "Blocked Time",
+        customerSection: "Customer",
+        appointmentSection: "Schedule & Barber",
+        servicesSection: "Services",
+        totalLabel: "Total price",
+        noServicesListed: "No services listed",
+        actionsTitle: "Update status",
+        actionConfirm: "Confirm",
+        actionComplete: "Complete",
+        actionNoShow: "No-Show",
+        actionCancel: "Cancel",
+        actionUnblock: "Unblock Slot",
+        updatingStatus: "Updating...",
+        overlapError: "This time slot overlaps with an existing booking",
+        bookingCreated: "Booking created successfully.",
+        timeBlocked: "Time slot blocked successfully.",
+        statusUpdated: "Booking status updated.",
+        loadError: "Failed to load calendar data.",
+        updateError: "Failed to update booking status.",
       },
+    },
+    shopProfile: {
+      backToMarketplace: "All barbershops",
+      notFoundTitle: "Barbershop not found",
+      notFoundDesc: "We couldn't find a barbershop at this link.",
+      tabServices: "Services",
+      tabBarbers: "Barbers",
+      tabReviews: "Reviews",
+      galleryTitle: "Shop Gallery",
+      aboutTitle: "About this shop",
+      bookNowCta: "Book Appointment",
+      noServices: "No services listed yet.",
+      noBarbers: "No active barbers listed yet.",
+      wizardTitle: "Book an Appointment",
+      step1Title: "1. Select Services",
+      step2Title: "2. Barber & Date",
+      step3Title: "3. Pick a Time",
+      step4Title: "4. Confirm Booking",
+      anyBarber: "Any Available Barber",
+      anyBarberDesc: "We'll automatically match you with an available barber",
+      chooseDate: "Choose date",
+      availableSlots: "Available slots (Asia/Tashkent)",
+      noSlotsForDate: "No available time slots for this date. Please try another day.",
+      loadingSlots: "Checking available slots...",
+      customerName: "Your name",
+      customerNamePlaceholder: "e.g. Azizbek Karimov",
+      customerPhone: "Phone number (+998)",
+      summaryTitle: "Booking Summary",
+      confirmBooking: "Confirm Booking",
+      confirming: "Confirming...",
+      nextStep: "Continue",
+      prevStep: "Back",
+      bookingConfirmedTitle: "Booking Confirmed!",
+      bookingConfirmedDesc: "Your appointment is locked in. See you at the shop!",
+      bookAnother: "Book another appointment",
+      viewMyBookings: "View My Bookings",
+      doubleBookingError: "This time slot was just taken. Please pick another slot.",
+      selectServiceFirst: "Please select at least one service.",
+      selectSlotFirst: "Please select an available time slot.",
+      nameAndPhoneRequired: "Please enter your name and a valid +998 phone number.",
+      reviewsTitle: "Customer Reviews",
+      noReviewsYet: "No reviews yet. Be the first to share your experience!",
+      writeReviewTitle: "Write a Review",
+      yourRating: "Your rating",
+      yourName: "Your name",
+      yourNamePlaceholder: "e.g. Jasur",
+      yourComment: "Your comment",
+      yourCommentPlaceholder: "Tell others about the haircut, barber, and atmosphere...",
+      submitReview: "Submit Review",
+      submittingReview: "Submitting...",
+      reviewSubmitted: "Thank you! Your review has been posted.",
+      reviewCommentRequired: "Please write a short comment for your review.",
+      guestReviewer: "Customer",
+      basedOnReviews: "based on reviews:",
+    },
+    myBookingsPage: {
+      title: "My Bookings",
+      subtitle: "All your appointments in Asia/Tashkent (UTC+5) time.",
+      signInPrompt: "Sign in to view your bookings",
+      signInDesc: "Log in to see your upcoming and past barbershop appointments.",
+      emptyTitle: "No bookings yet",
+      emptyDesc: "Explore barbershops near you and book your first appointment.",
+      browseShops: "Browse Barbershops",
+      upcoming: "Upcoming",
+      past: "Past",
     },
   },
 };

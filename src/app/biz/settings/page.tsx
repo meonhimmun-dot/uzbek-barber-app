@@ -25,6 +25,7 @@ import {
   type UzbekistanCity,
 } from "@/types/database";
 import { BizAuthRequiredCard } from "@/components/biz/shop-guard-card";
+import { ShopGalleryManager } from "@/components/biz/shop-gallery-manager";
 import { UzPhoneInput } from "@/components/uz-phone-input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -409,6 +410,12 @@ export default function BizSettingsPage() {
           </CardContent>
         </form>
       </Card>
+
+      <ShopGalleryManager
+        shop={shop}
+        userId={user.id}
+        onShopUpdated={(updatedShop) => setShop(updatedShop)}
+      />
     </div>
   );
 }
