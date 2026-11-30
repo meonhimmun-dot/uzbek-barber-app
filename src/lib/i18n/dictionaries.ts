@@ -164,6 +164,14 @@ export interface Dictionary {
       photoDeleted: string;
       uploadError: string;
       saveShopFirstForGallery: string;
+      coverTitle: string;
+      coverSubtitle: string;
+      uploadCover: string;
+      replaceCover: string;
+      removeCover: string;
+      noCoverYet: string;
+      coverUpdated: string;
+      coverRemoved: string;
     };
     barbersPage: {
       title: string;
@@ -542,6 +550,14 @@ export const dictionaries: Record<Locale, Dictionary> = {
         photoDeleted: "Rasm o'chirildi.",
         uploadError: "Rasmni yuklashda xatolik yuz berdi.",
         saveShopFirstForGallery: "Rasm yuklash uchun avval barbershop profilini saqlang.",
+        coverTitle: "Salon asosiy rasmi (Cover)",
+        coverSubtitle: "Ushbu rasm bosh sahifadagi barbershop kartochkasida ko'rinadi.",
+        uploadCover: "Asosiy rasm yuklash",
+        replaceCover: "Rasmni almashtirish",
+        removeCover: "Olib tashlash",
+        noCoverYet: "Asosiy rasm hali tanlanmagan",
+        coverUpdated: "Asosiy rasm muvaffaqiyatli yangilandi.",
+        coverRemoved: "Asosiy rasm olib tashlandi.",
       },
       barbersPage: {
         title: "Ustalar va ish jadvali",
@@ -929,6 +945,14 @@ export const dictionaries: Record<Locale, Dictionary> = {
         photoDeleted: "Фотография удалена.",
         uploadError: "Не удалось загрузить фото.",
         saveShopFirstForGallery: "Сначала сохраните профиль барбершопа, чтобы загрузить фотографии.",
+        coverTitle: "Обложка барбершопа (Cover)",
+        coverSubtitle: "Это фото отображается на карточке вашего салона на главной странице.",
+        uploadCover: "Загрузить обложку",
+        replaceCover: "Заменить обложку",
+        removeCover: "Удалить",
+        noCoverYet: "Обложка ещё не выбрана",
+        coverUpdated: "Обложка успешно обновлена.",
+        coverRemoved: "Обложка удалена.",
       },
       barbersPage: {
         title: "Барберы и график работы",
@@ -1316,6 +1340,14 @@ export const dictionaries: Record<Locale, Dictionary> = {
         photoDeleted: "Photo removed.",
         uploadError: "Failed to upload photo.",
         saveShopFirstForGallery: "Save your shop profile first to upload gallery photos.",
+        coverTitle: "Shop Cover Image",
+        coverSubtitle: "This photo is displayed on your barbershop card in the public marketplace.",
+        uploadCover: "Upload Cover",
+        replaceCover: "Replace Cover",
+        removeCover: "Remove",
+        noCoverYet: "No cover image set yet",
+        coverUpdated: "Shop cover image updated.",
+        coverRemoved: "Shop cover image removed.",
       },
       barbersPage: {
         title: "Barbers & Working Hours",

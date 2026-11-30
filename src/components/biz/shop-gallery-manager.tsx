@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
+  Camera,
   CheckCircle2,
   Image as ImageIcon,
   Loader2,
@@ -25,7 +26,7 @@ import {
 
 const BUCKET_NAME = "shop-photos";
 
-interface ShopGalleryManagerProps {
+interface ShopPhotoSectionProps {
   shop: Barbershop | null;
   userId: string;
   onShopUpdated: (shop: Barbershop) => void;
@@ -86,85 +87,407 @@ function extractStoragePathFromPublicUrl(url: string): string | null {
   return decodeURIComponent(url.slice(idx + marker.length).split("?")[0]);
 }
 
+function normalizeGalleryList(shop: Barbershop | null): string[] {
+  if (!shop) return [];
+  const raw: string[] = [];
+
+  if (Array.isArray(shop.gallery_urls)) {
+    for (const item of shop.gallery_urls) {
+      if (typeof item === "string" && item.trim()) {
+        raw.push(item.trim());
+      }
+    }
+  }
+
+  if (shop.cover_image_url && shop.cover_image_url.trim()) {
+    const cover = shop.cover_image_url.trim();
+    if (!raw.includes(cover)) {
+      raw.unshift(cover);
+    }
+  }
+
+  return Array.from(new Set(raw));
+}
+
+async function updateShopPhotoColumns(
+  shop: Barbershop,
+  userId: string,
+  nextGallery: string[],
+  nextCover: string | null
+): Promise<Barbershop> {
+  const supabase = createClient();
+
+  const { data, error: updateError } = await supabase
+    .from("barbershops")
+    .update({
+      gallery_urls: nextGallery,
+      cover_image_url: nextCover,
+    })
+    .eq("id", shop.id)
+    .eq("owner_id", userId)
+    .select("*")
+    .single();
+
+  if (updateError) {
+    const msg = `${updateError.message ?? ""} ${updateError.details ?? ""}`.toLowerCase();
+
+    // Fallback if gallery_urls column does not exist yet
+    if (msg.includes("gallery_urls")) {
+      const { data: coverOnly, error: coverErr } = await supabase
+        .from("barbershops")
+        .update({ cover_image_url: nextCover })
+        .eq("id", shop.id)
+        .eq("owner_id", userId)
+        .select("*")
+        .single();
+      if (coverErr) {
+        throw new Error(
+          `Database update (barbershops.cover_image_url): ${extractErrorMessage(coverErr)}`
+        );
+      }
+      return coverOnly as Barbershop;
+    }
+
+    // Fallback if cover_image_url column does not exist yet
+    if (msg.includes("cover_image_url")) {
+      const { data: galleryOnly, error: galleryErr } = await supabase
+        .from("barbershops")
+        .update({ gallery_urls: nextGallery })
+        .eq("id", shop.id)
+        .eq("owner_id", userId)
+        .select("*")
+        .single();
+      if (galleryErr) {
+        throw new Error(
+          `Database update (barbershops.gallery_urls): ${extractErrorMessage(galleryErr)}`
+        );
+      }
+      return galleryOnly as Barbershop;
+    }
+
+    throw new Error(
+      `Database update (barbershops): ${extractErrorMessage(updateError)}`
+    );
+  }
+
+  return data as Barbershop;
+}
+
+/**
+ * Dedicated Shop Cover Image card displayed at the top of /biz/settings.
+ * Bound directly to `barbershops.cover_image_url`.
+ */
+export function ShopCoverManager({
+  shop,
+  userId,
+  onShopUpdated,
+}: ShopPhotoSectionProps) {
+  const { t } = useI18n();
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const [uploading, setUploading] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+
+  if (!shop) return null;
+
+  const currentCoverUrl = shop.cover_image_url?.trim() || null;
+
+  async function handleCoverUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file || !shop) return;
+
+    setError(null);
+    setSuccess(null);
+    setUploading(true);
+
+    try {
+      const supabase = createClient();
+      const safeName = sanitizeFilename(file.name);
+      const path = `${shop.id}/cover-${Date.now()}-${safeName}`;
+
+      const { error: uploadErr } = await supabase.storage
+        .from(BUCKET_NAME)
+        .upload(path, file, {
+          cacheControl: "3600",
+          upsert: false,
+          contentType: file.type,
+        });
+
+      if (uploadErr) {
+        throw new Error(
+          `Storage upload (${BUCKET_NAME}): ${extractErrorMessage(uploadErr)}`
+        );
+      }
+
+      const { data: pub } = supabase.storage
+        .from(BUCKET_NAME)
+        .getPublicUrl(path);
+
+      if (!pub?.publicUrl) {
+        throw new Error("Could not generate public URL for uploaded cover.");
+      }
+
+      const existingGallery = normalizeGalleryList(shop);
+      const nextGallery = [
+        pub.publicUrl,
+        ...existingGallery.filter((u) => u !== pub.publicUrl),
+      ];
+
+      const updatedShop = await updateShopPhotoColumns(
+        shop,
+        userId,
+        nextGallery,
+        pub.publicUrl
+      );
+      onShopUpdated(updatedShop);
+      setSuccess(t.biz.settingsPage.coverUpdated);
+    } catch (err) {
+      const detail = extractErrorMessage(err);
+      setError(
+        detail
+          ? `${t.biz.settingsPage.uploadError} (${detail})`
+          : t.biz.settingsPage.uploadError
+      );
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    }
+  }
+
+  async function handleRemoveCover() {
+    if (!shop || !currentCoverUrl || removing) return;
+
+    setError(null);
+    setSuccess(null);
+    setRemoving(true);
+
+    try {
+      const supabase = createClient();
+      const storagePath = extractStoragePathFromPublicUrl(currentCoverUrl);
+      if (storagePath) {
+        // Best-effort storage cleanup; still clear DB column even if object was already removed
+        await supabase.storage.from(BUCKET_NAME).remove([storagePath]);
+      }
+
+      const nextGallery = normalizeGalleryList(shop).filter(
+        (u) => u !== currentCoverUrl
+      );
+
+      const updatedShop = await updateShopPhotoColumns(
+        shop,
+        userId,
+        nextGallery,
+        null
+      );
+      onShopUpdated(updatedShop);
+      setSuccess(t.biz.settingsPage.coverRemoved);
+    } catch (err) {
+      const detail = extractErrorMessage(err);
+      setError(
+        detail
+          ? `${t.biz.common.genericError} (${detail})`
+          : t.biz.common.genericError
+      );
+    } finally {
+      setRemoving(false);
+    }
+  }
+
+  return (
+    <Card className="border-border/80 bg-card/90">
+      <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/25">
+            <Camera className="h-5 w-5" />
+          </div>
+          <div>
+            <CardTitle className="text-lg">
+              {t.biz.settingsPage.coverTitle}
+            </CardTitle>
+            <CardDescription>
+              {t.biz.settingsPage.coverSubtitle}
+            </CardDescription>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleCoverUpload}
+            className="hidden"
+          />
+          <Button
+            type="button"
+            size="sm"
+            disabled={uploading || removing}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            {uploading ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                {t.biz.settingsPage.uploading}
+              </>
+            ) : (
+              <>
+                <Upload className="h-4 w-4" />
+                {currentCoverUrl
+                  ? t.biz.settingsPage.replaceCover
+                  : t.biz.settingsPage.uploadCover}
+              </>
+            )}
+          </Button>
+
+          {currentCoverUrl && (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={uploading || removing}
+              onClick={handleRemoveCover}
+              className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
+            >
+              {removing ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Trash2 className="h-4 w-4" />
+              )}
+              {t.biz.settingsPage.removeCover}
+            </Button>
+          )}
+        </div>
+      </CardHeader>
+
+      <CardContent className="space-y-4">
+        {error && (
+          <div className="flex items-start gap-2.5 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span className="break-words">{error}</span>
+          </div>
+        )}
+
+        {success && (
+          <div className="flex items-start gap-2.5 rounded-lg border border-primary/40 bg-primary/10 p-3 text-sm text-primary">
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{success}</span>
+          </div>
+        )}
+
+        {currentCoverUrl ? (
+          <div className="relative overflow-hidden rounded-xl border border-border bg-background">
+            <div className="aspect-[16/7] w-full overflow-hidden bg-secondary/30">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={currentCoverUrl}
+                alt={shop.name}
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <Badge className="absolute top-3 left-3 gap-1 bg-primary text-primary-foreground shadow-md">
+              <Star className="h-3 w-3 fill-current" />
+              {t.biz.settingsPage.coverBadge}
+            </Badge>
+          </div>
+        ) : (
+          <button
+            type="button"
+            disabled={uploading}
+            onClick={() => fileInputRef.current?.click()}
+            className="flex aspect-[16/6] w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-border/80 bg-secondary/20 px-6 py-8 text-center transition-colors hover:border-primary/50 hover:bg-secondary/35 cursor-pointer"
+          >
+            <div className="mb-2.5 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <Camera className="h-5 w-5" />
+            </div>
+            <p className="text-sm font-medium text-foreground">
+              {t.biz.settingsPage.uploadCover}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {t.biz.settingsPage.noCoverYet}
+            </p>
+          </button>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+/**
+ * Multi-photo Shop Gallery & Promotional Photos section.
+ * Syncs with `barbershops.gallery_urls`, `barbershops.cover_image_url`, and Storage bucket `shop-photos`.
+ */
 export function ShopGalleryManager({
   shop,
   userId,
   onShopUpdated,
-}: ShopGalleryManagerProps) {
+}: ShopPhotoSectionProps) {
   const { t } = useI18n();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
+  const [bucketUrls, setBucketUrls] = useState<string[]>([]);
+  const [loadingBucket, setLoadingBucket] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [busyUrl, setBusyUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  const galleryUrls: string[] = Array.isArray(shop?.gallery_urls)
-    ? shop.gallery_urls.filter(Boolean)
-    : shop?.cover_image_url
-      ? [shop.cover_image_url]
-      : [];
-
-  const coverUrl = shop?.cover_image_url || galleryUrls[0] || null;
-
-  async function persistGallery(
-    nextGallery: string[],
-    nextCover: string | null
-  ): Promise<Barbershop | null> {
-    if (!shop) return null;
-    const supabase = createClient();
-
-    const hasGalleryCol = Object.prototype.hasOwnProperty.call(
-      shop,
-      "gallery_urls"
-    );
-    const hasCoverCol = Object.prototype.hasOwnProperty.call(
-      shop,
-      "cover_image_url"
-    );
-
-    const payload: Record<string, unknown> = {};
-    if (hasGalleryCol || !hasCoverCol) {
-      payload.gallery_urls = nextGallery;
-    }
-    if (hasCoverCol) {
-      payload.cover_image_url = nextCover;
+  // Also list files already in shop-photos/{shop.id}/ so previously uploaded images are never lost
+  useEffect(() => {
+    if (!shop?.id) {
+      setBucketUrls([]);
+      return;
     }
 
-    const { data, error: updateError } = await supabase
-      .from("barbershops")
-      .update(payload)
-      .eq("id", shop.id)
-      .eq("owner_id", userId)
-      .select("*")
-      .single();
+    let cancelled = false;
+    async function loadStoragePhotos() {
+      setLoadingBucket(true);
+      try {
+        const supabase = createClient();
+        const { data: files, error: listErr } = await supabase.storage
+          .from(BUCKET_NAME)
+          .list(shop!.id, {
+            limit: 100,
+            sortBy: { column: "created_at", order: "desc" },
+          });
 
-    if (updateError) {
-      const msg = `${updateError.message ?? ""} ${updateError.details ?? ""}`.toLowerCase();
-      // If cover_image_url column does not exist yet, retry updating gallery_urls alone
-      if ("cover_image_url" in payload && msg.includes("cover_image_url")) {
-        const { data: fallbackData, error: fbErr } = await supabase
-          .from("barbershops")
-          .update({ gallery_urls: nextGallery })
-          .eq("id", shop.id)
-          .eq("owner_id", userId)
-          .select("*")
-          .single();
-        if (fbErr) {
-          throw new Error(
-            `Database update (barbershops.gallery_urls): ${extractErrorMessage(fbErr)}`
-          );
+        if (cancelled || listErr || !files) return;
+
+        const urls: string[] = [];
+        for (const item of files) {
+          if (!item.name || item.name.startsWith(".")) continue;
+          const { data: pub } = supabase.storage
+            .from(BUCKET_NAME)
+            .getPublicUrl(`${shop!.id}/${item.name}`);
+          if (pub?.publicUrl) {
+            urls.push(pub.publicUrl);
+          }
         }
-        return fallbackData as Barbershop;
+        setBucketUrls(urls);
+      } finally {
+        if (!cancelled) setLoadingBucket(false);
       }
-
-      throw new Error(
-        `Database update (barbershops): ${extractErrorMessage(updateError)}`
-      );
     }
 
-    return data as Barbershop;
-  }
+    void loadStoragePhotos();
+    return () => {
+      cancelled = true;
+    };
+  }, [shop?.id]);
+
+  const galleryUrls = useMemo(() => {
+    const dbList = normalizeGalleryList(shop);
+    const merged = [...dbList];
+    for (const u of bucketUrls) {
+      if (!merged.includes(u)) merged.push(u);
+    }
+    return merged;
+  }, [shop, bucketUrls]);
+
+  const coverUrl = shop?.cover_image_url?.trim() || null;
 
   async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const files = e.target.files;
@@ -207,13 +530,19 @@ export function ShopGalleryManager({
       }
 
       if (uploadedUrls.length > 0) {
-        const nextGallery = [...galleryUrls, ...uploadedUrls];
+        const nextGallery = Array.from(
+          new Set([...galleryUrls, ...uploadedUrls])
+        );
         const nextCover = coverUrl || uploadedUrls[0] || null;
-        const updatedShop = await persistGallery(nextGallery, nextCover);
-        if (updatedShop) {
-          onShopUpdated(updatedShop);
-          setSuccess(t.biz.settingsPage.gallerySaved);
-        }
+        const updatedShop = await updateShopPhotoColumns(
+          shop,
+          userId,
+          nextGallery,
+          nextCover
+        );
+        setBucketUrls((prev) => Array.from(new Set([...uploadedUrls, ...prev])));
+        onShopUpdated(updatedShop);
+        setSuccess(t.biz.settingsPage.gallerySaved);
       }
     } catch (err) {
       const detail = extractErrorMessage(err);
@@ -237,11 +566,14 @@ export function ShopGalleryManager({
     setBusyUrl(url);
     try {
       const reorderedGallery = [url, ...galleryUrls.filter((u) => u !== url)];
-      const updated = await persistGallery(reorderedGallery, url);
-      if (updated) {
-        onShopUpdated(updated);
-        setSuccess(t.biz.common.saved);
-      }
+      const updated = await updateShopPhotoColumns(
+        shop,
+        userId,
+        reorderedGallery,
+        url
+      );
+      onShopUpdated(updated);
+      setSuccess(t.biz.settingsPage.coverUpdated);
     } catch (err) {
       const detail = extractErrorMessage(err);
       setError(
@@ -263,25 +595,23 @@ export function ShopGalleryManager({
       const supabase = createClient();
       const storagePath = extractStoragePathFromPublicUrl(url);
       if (storagePath) {
-        const { error: removeErr } = await supabase.storage
-          .from(BUCKET_NAME)
-          .remove([storagePath]);
-        if (removeErr) {
-          throw new Error(
-            `Storage delete (${BUCKET_NAME}): ${extractErrorMessage(removeErr)}`
-          );
-        }
+        // Best-effort storage delete; still remove from DB gallery_urls even if storage object is missing
+        await supabase.storage.from(BUCKET_NAME).remove([storagePath]);
       }
 
       const nextGallery = galleryUrls.filter((u) => u !== url);
       const nextCover =
         coverUrl === url ? (nextGallery[0] ?? null) : coverUrl;
 
-      const updated = await persistGallery(nextGallery, nextCover);
-      if (updated) {
-        onShopUpdated(updated);
-        setSuccess(t.biz.settingsPage.photoDeleted);
-      }
+      const updated = await updateShopPhotoColumns(
+        shop,
+        userId,
+        nextGallery,
+        nextCover
+      );
+      setBucketUrls((prev) => prev.filter((u) => u !== url));
+      onShopUpdated(updated);
+      setSuccess(t.biz.settingsPage.photoDeleted);
     } catch (err) {
       const detail = extractErrorMessage(err);
       setError(
@@ -364,7 +694,12 @@ export function ShopGalleryManager({
               </div>
             )}
 
-            {galleryUrls.length === 0 ? (
+            {loadingBucket && galleryUrls.length === 0 ? (
+              <div className="flex min-h-[120px] items-center justify-center gap-2 text-sm text-muted-foreground">
+                <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                <span>{t.biz.common.loading}</span>
+              </div>
+            ) : galleryUrls.length === 0 ? (
               <button
                 type="button"
                 disabled={uploading}
