@@ -173,18 +173,22 @@ export default function BarbershopProfilePage() {
     return reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
   }, [reviews, shop?.rating]);
 
-  function handleQuickSelectService(serviceId: string) {
-    setPreselectedServiceId(serviceId);
+  function scrollToBookingSection() {
     document
-      .getElementById("booking-wizard")
+      .getElementById("booking-section")
       ?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  function handleQuickSelectService(serviceId: string) {
+    setPreselectedServiceId(serviceId);
+    scrollToBookingSection();
+  }
+
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-background">
       <SiteHeader />
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      <main className="mx-auto w-full max-w-6xl px-4 py-8 pb-24 sm:px-6 sm:py-10 lg:pb-12">
         <Link
           href="/"
           className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
@@ -268,11 +272,7 @@ export default function BarbershopProfilePage() {
                     type="button"
                     size="lg"
                     className="shrink-0 lg:hidden"
-                    onClick={() =>
-                      document
-                        .getElementById("booking-wizard")
-                        ?.scrollIntoView({ behavior: "smooth" })
-                    }
+                    onClick={scrollToBookingSection}
                   >
                     <CalendarPlus className="h-4 w-4" />
                     {t.shopProfile.bookNowCta}
@@ -314,9 +314,9 @@ export default function BarbershopProfilePage() {
             </div>
 
             {/* Two-Column Content: Tabs on Left + Booking Wizard on Right */}
-            <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
+            <div className="grid w-full max-w-full gap-8 lg:grid-cols-12 lg:items-start">
               {/* Left Column: Services / Barbers / Reviews Tabs */}
-              <div className="space-y-5 lg:col-span-7">
+              <div className="min-w-0 space-y-5 lg:col-span-7">
                 <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-border bg-card/80 p-1.5">
                   {(
                     [
@@ -454,11 +454,11 @@ export default function BarbershopProfilePage() {
               </div>
 
               {/* Right Column: Sticky Interactive Booking Wizard (or Unavailable Card if expired) */}
-              <div className="lg:sticky lg:top-20 lg:col-span-5">
+              <div className="min-w-0 w-full max-w-full lg:sticky lg:top-20 lg:col-span-5">
                 {isShopSubscriptionExpired(shop) ? (
                   <Card
-                    id="booking-wizard"
-                    className="border-amber-500/35 bg-card/95 shadow-xl"
+                    id="booking-section"
+                    className="w-full max-w-full scroll-mt-20 border-amber-500/35 bg-card/95 shadow-xl"
                   >
                     <CardContent className="flex flex-col items-center px-6 py-10 text-center">
                       <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/30">
@@ -494,6 +494,21 @@ export default function BarbershopProfilePage() {
           </div>
         )}
       </main>
+
+      {/* Sticky Mobile Bottom CTA */}
+      {shop && !isShopSubscriptionExpired(shop) && (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 px-4 py-3 shadow-2xl backdrop-blur-md lg:hidden">
+          <Button
+            type="button"
+            size="lg"
+            className="w-full font-semibold"
+            onClick={scrollToBookingSection}
+          >
+            <CalendarPlus className="h-4 w-4" />
+            {t.shopProfile.bookNowCta}
+          </Button>
+        </div>
+      )}
 
       {/* Photo Lightbox */}
       {lightboxUrl && (

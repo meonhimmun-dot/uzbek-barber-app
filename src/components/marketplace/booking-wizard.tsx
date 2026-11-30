@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -90,8 +90,26 @@ export function BookingWizard({
 }: BookingWizardProps) {
   const { locale, t } = useI18n();
   const { user, profile, displayName } = useCurrentUser();
+  const wizardRef = useRef<HTMLDivElement | null>(null);
 
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+
+  const scrollToWizardTop = useCallback(() => {
+    window.requestAnimationFrame(() => {
+      wizardRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    });
+  }, []);
+
+  const goToStep = useCallback(
+    (nextStep: 1 | 2 | 3 | 4) => {
+      setStep(nextStep);
+      scrollToWizardTop();
+    },
+    [scrollToWizardTop]
+  );
   const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([]);
   const [selectedBarberId, setSelectedBarberId] = useState<string>("any");
   const [selectedDate, setSelectedDate] = useState<string>(() =>
@@ -317,13 +335,13 @@ export function BookingWizard({
       return;
     }
     setError(null);
-    setStep(2);
+    goToStep(2);
   }
 
   function handleNextFromStep2() {
     setError(null);
     setSelectedSlot(null);
-    setStep(3);
+    goToStep(3);
   }
 
   function handleNextFromStep3() {
@@ -332,7 +350,7 @@ export function BookingWizard({
       return;
     }
     setError(null);
-    setStep(4);
+    goToStep(4);
   }
 
   async function handleConfirmBooking(e: React.FormEvent) {
@@ -514,11 +532,13 @@ export function BookingWizard({
 
   if (confirmedInfo) {
     return (
-      <Card
-        id="booking-wizard"
-        className="border-emerald-500/40 bg-card/95 shadow-xl"
+      <div
+        ref={wizardRef}
+        id="booking-section"
+        className="w-full max-w-full scroll-mt-20"
       >
-        <CardContent className="flex flex-col items-center py-8 text-center">
+        <Card className="w-full max-w-full overflow-hidden border-emerald-500/40 bg-card/95 shadow-xl">
+          <CardContent className="flex flex-col items-center p-4 py-8 text-center sm:p-6">
           <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30">
             <CheckCircle2 className="h-7 w-7" />
           </div>
@@ -575,6 +595,7 @@ export function BookingWizard({
           </div>
         </CardContent>
       </Card>
+      </div>
     );
   }
 
@@ -584,11 +605,13 @@ export function BookingWizard({
       : barbers.find((b) => b.id === selectedBarberId);
 
   return (
-    <Card
-      id="booking-wizard"
-      className="border-border/90 bg-card/95 shadow-xl shadow-black/25"
+    <div
+      ref={wizardRef}
+      id="booking-section"
+      className="w-full max-w-full scroll-mt-20"
     >
-      <CardHeader className="border-b border-border/70 pb-4">
+      <Card className="w-full max-w-full overflow-hidden border-border/90 bg-card/95 shadow-xl shadow-black/25">
+        <CardHeader className="border-b border-border/70 p-4 pb-4 sm:p-6 sm:pb-4">
         <div className="flex items-center justify-between gap-2">
           <div>
             <CardTitle className="text-lg">{t.shopProfile.wizardTitle}</CardTitle>
@@ -621,7 +644,7 @@ export function BookingWizard({
         </div>
       </CardHeader>
 
-      <CardContent className="space-y-5 pt-5">
+      <CardContent className="min-w-0 space-y-5 p-4 pt-5 sm:p-6 sm:pt-5">
         {error && (
           <div className="flex items-start gap-2.5 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive sm:text-sm">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -763,8 +786,8 @@ export function BookingWizard({
               </div>
             </div>
 
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between">
+            <div className="min-w-0 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <Label htmlFor="wizard-date">{t.shopProfile.chooseDate}</Label>
                 <input
                   id="wizard-date"
@@ -778,7 +801,7 @@ export function BookingWizard({
                 />
               </div>
 
-              <div className="flex gap-2 overflow-x-auto pb-1">
+              <div className="flex w-full max-w-full gap-2 overflow-x-auto pb-1.5">
                 {quickDates.map((dStr) => {
                   const active = dStr === selectedDate;
                   const iso = tashkentDateTimeToIso(dStr, "12:00");
@@ -813,7 +836,7 @@ export function BookingWizard({
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => setStep(1)}
+                onClick={() => goToStep(1)}
               >
                 <ChevronLeft className="h-4 w-4" />
                 {t.shopProfile.prevStep}
@@ -887,7 +910,7 @@ export function BookingWizard({
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => setStep(2)}
+                onClick={() => goToStep(2)}
               >
                 <ChevronLeft className="h-4 w-4" />
                 {t.shopProfile.prevStep}
@@ -994,7 +1017,7 @@ export function BookingWizard({
                 type="button"
                 variant="outline"
                 disabled={submitting}
-                onClick={() => setStep(3)}
+                onClick={() => goToStep(3)}
               >
                 <ChevronLeft className="h-4 w-4" />
                 {t.shopProfile.prevStep}
@@ -1014,5 +1037,6 @@ export function BookingWizard({
         )}
       </CardContent>
     </Card>
+    </div>
   );
 }
