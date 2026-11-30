@@ -365,6 +365,23 @@ export interface Dictionary {
     browseShops: string;
     upcoming: string;
     past: string;
+    phoneLookupTitle: string;
+    phoneLookupDesc: string;
+    phoneLookupBtn: string;
+    searching: string;
+    phoneInvalid: string;
+    showingForPhone: string;
+    clearLookup: string;
+    cancelBooking: string;
+    confirmCancelPrompt: string;
+    confirmCancelYes: string;
+    confirmCancelNo: string;
+    cancelling: string;
+    cancelledSuccess: string;
+    cancelError: string;
+    noUpcoming: string;
+    noPast: string;
+    orSignIn: string;
   };
 }
 
@@ -762,6 +779,23 @@ export const dictionaries: Record<Locale, Dictionary> = {
       browseShops: "Barbershoplarni ko'rish",
       upcoming: "Kelgusi bronlar",
       past: "O'tgan bronlar",
+      phoneLookupTitle: "Telefon raqam orqali qidirish",
+      phoneLookupDesc: "Mehmon sifatida qilingan bronlarni ko'rish uchun +998 raqamingizni kiriting.",
+      phoneLookupBtn: "Bronlarni topish",
+      searching: "Qidirilmoqda...",
+      phoneInvalid: "To'liq +998 telefon raqamini kiriting.",
+      showingForPhone: "Ushbu raqam bo'yicha bronlar:",
+      clearLookup: "Tozalash",
+      cancelBooking: "Bronni bekor qilish",
+      confirmCancelPrompt: "Haqiqatan ham ushbu bronni bekor qilmoqchimisiz?",
+      confirmCancelYes: "Ha, bekor qilish",
+      confirmCancelNo: "Yo'q",
+      cancelling: "Bekor qilinmoqda...",
+      cancelledSuccess: "Bron bekor qilindi va vaqt bo'shatildi.",
+      cancelError: "Bronni bekor qilishda xatolik yuz berdi.",
+      noUpcoming: "Kelgusi bronlar yo'q.",
+      noPast: "O'tgan bronlar yo'q.",
+      orSignIn: "yoki hisobingizga kiring",
     },
   },
   ru: {
@@ -1157,6 +1191,23 @@ export const dictionaries: Record<Locale, Dictionary> = {
       browseShops: "Найти барбершоп",
       upcoming: "Предстоящие",
       past: "Прошедшие",
+      phoneLookupTitle: "Поиск записей по номеру телефона",
+      phoneLookupDesc: "Введите номер +998, чтобы найти гостевые бронирования.",
+      phoneLookupBtn: "Найти записи",
+      searching: "Поиск...",
+      phoneInvalid: "Введите корректный номер +998.",
+      showingForPhone: "Записи для номера:",
+      clearLookup: "Сбросить",
+      cancelBooking: "Отменить запись",
+      confirmCancelPrompt: "Вы уверены, что хотите отменить эту запись?",
+      confirmCancelYes: "Да, отменить",
+      confirmCancelNo: "Нет",
+      cancelling: "Отмена...",
+      cancelledSuccess: "Запись отменена, временной слот освобождён.",
+      cancelError: "Не удалось отменить запись.",
+      noUpcoming: "Предстоящих записей нет.",
+      noPast: "Прошедших записей нет.",
+      orSignIn: "или войдите в аккаунт",
     },
   },
   en: {
@@ -1552,6 +1603,23 @@ export const dictionaries: Record<Locale, Dictionary> = {
       browseShops: "Browse Barbershops",
       upcoming: "Upcoming",
       past: "Past",
+      phoneLookupTitle: "Look up bookings by phone",
+      phoneLookupDesc: "Enter your +998 phone number to view or cancel guest appointments.",
+      phoneLookupBtn: "Find Bookings",
+      searching: "Searching...",
+      phoneInvalid: "Please enter a valid +998 phone number.",
+      showingForPhone: "Showing bookings for:",
+      clearLookup: "Clear",
+      cancelBooking: "Cancel Booking",
+      confirmCancelPrompt: "Are you sure you want to cancel this appointment?",
+      confirmCancelYes: "Yes, cancel",
+      confirmCancelNo: "Keep",
+      cancelling: "Cancelling...",
+      cancelledSuccess: "Appointment cancelled and time slot released.",
+      cancelError: "Failed to cancel appointment.",
+      noUpcoming: "No upcoming appointments.",
+      noPast: "No past appointments.",
+      orSignIn: "or sign in to your account",
     },
   },
 };

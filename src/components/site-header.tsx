@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Scissors, LayoutDashboard } from "lucide-react";
+import { CalendarCheck, Scissors, LayoutDashboard } from "lucide-react";
 import { useI18n } from "@/lib/i18n/provider";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { AuthUserMenu } from "@/components/auth-user-menu";
@@ -37,6 +37,13 @@ export function SiteHeader() {
             {t.nav.discover}
           </Link>
           <Link
+            href="/my-bookings"
+            className="inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <CalendarCheck className="h-3.5 w-3.5 text-primary" />
+            {t.nav.myBookings}
+          </Link>
+          <Link
             href="/biz"
             className="inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-primary"
           >
@@ -46,6 +53,14 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          <Link
+            href="/my-bookings"
+            className="inline-flex h-8 items-center gap-1 rounded-lg border border-border/80 bg-secondary/40 px-2 text-xs font-medium text-foreground transition-colors hover:border-primary/40 md:hidden"
+            title={t.nav.myBookings}
+          >
+            <CalendarCheck className="h-3.5 w-3.5 text-primary" />
+            <span className="hidden xs:inline">{t.nav.myBookings}</span>
+          </Link>
           <LanguageSwitcher />
           <AuthUserMenu variant="marketplace" />
         </div>
