@@ -9,6 +9,7 @@ import {
   Clock,
   Image as ImageIcon,
   Loader2,
+  Lock,
   MapPin,
   Phone,
   Scissors,
@@ -19,6 +20,7 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { useI18n } from "@/lib/i18n/provider";
 import { getLocalizedValue } from "@/lib/i18n/helpers";
+import { isShopSubscriptionExpired } from "@/lib/biz/subscription";
 import { formatUZS } from "@/lib/uzbekistan/currency";
 import { formatUzPhone } from "@/lib/uzbekistan/phone";
 import type {
@@ -74,6 +76,7 @@ export default function BarbershopProfilePage() {
           .from("barbershops")
           .select("*")
           .eq("slug", slug)
+          .eq("verification_status", "verified")
           .maybeSingle();
 
         if (cancelled) return;
@@ -260,19 +263,21 @@ export default function BarbershopProfilePage() {
                   )}
                 </div>
 
-                <Button
-                  type="button"
-                  size="lg"
-                  className="shrink-0 lg:hidden"
-                  onClick={() =>
-                    document
-                      .getElementById("booking-wizard")
-                      ?.scrollIntoView({ behavior: "smooth" })
-                  }
-                >
-                  <CalendarPlus className="h-4 w-4" />
-                  {t.shopProfile.bookNowCta}
-                </Button>
+                {!isShopSubscriptionExpired(shop) && (
+                  <Button
+                    type="button"
+                    size="lg"
+                    className="shrink-0 lg:hidden"
+                    onClick={() =>
+                      document
+                        .getElementById("booking-wizard")
+                        ?.scrollIntoView({ behavior: "smooth" })
+                    }
+                  >
+                    <CalendarPlus className="h-4 w-4" />
+                    {t.shopProfile.bookNowCta}
+                  </Button>
+                )}
               </div>
 
               {/* Photo Gallery Grid */}
@@ -380,6 +385,7 @@ export default function BarbershopProfilePage() {
                               type="button"
                               size="sm"
                               variant="outline"
+                              disabled={isShopSubscriptionExpired(shop)}
                               onClick={() => handleQuickSelectService(svc.id)}
                             >
                               <Sparkles className="h-3.5 w-3.5 text-primary" />
@@ -447,15 +453,42 @@ export default function BarbershopProfilePage() {
                 )}
               </div>
 
-              {/* Right Column: Sticky Interactive Booking Wizard */}
+              {/* Right Column: Sticky Interactive Booking Wizard (or Unavailable Card if expired) */}
               <div className="lg:sticky lg:top-20 lg:col-span-5">
-                <BookingWizard
-                  shop={shop}
-                  barbers={barbers}
-                  workingHoursByBarber={workingHoursByBarber}
-                  services={services}
-                  preselectedServiceId={preselectedServiceId}
-                />
+                {isShopSubscriptionExpired(shop) ? (
+                  <Card
+                    id="booking-wizard"
+                    className="border-amber-500/35 bg-card/95 shadow-xl"
+                  >
+                    <CardContent className="flex flex-col items-center px-6 py-10 text-center">
+                      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/30">
+                        <Lock className="h-6 w-6" />
+                      </div>
+                      <h3 className="text-base font-bold text-foreground">
+                        {t.shopProfile.bookingUnavailableTitle}
+                      </h3>
+                      <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                        {t.shopProfile.bookingUnavailableDesc}
+                      </p>
+                      <Button
+                        type="button"
+                        disabled
+                        variant="outline"
+                        className="mt-5 w-full"
+                      >
+                        {t.shopProfile.bookingUnavailableTitle}
+                      </Button>
+                    </CardContent>
+                  </Card>
+                ) : (
+                  <BookingWizard
+                    shop={shop}
+                    barbers={barbers}
+                    workingHoursByBarber={workingHoursByBarber}
+                    services={services}
+                    preselectedServiceId={preselectedServiceId}
+                  />
+                )}
               </div>
             </div>
           </div>

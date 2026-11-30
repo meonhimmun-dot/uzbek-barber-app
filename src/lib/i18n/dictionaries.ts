@@ -115,6 +115,7 @@ export interface Dictionary {
       signInRequired: string;
       signInRequiredDesc: string;
       signInButton: string;
+      registerAsOwnerButton: string;
       createShopFirst: string;
       createShopFirstDesc: string;
       goToSettings: string;
@@ -172,6 +173,26 @@ export interface Dictionary {
       noCoverYet: string;
       coverUpdated: string;
       coverRemoved: string;
+      verificationSectionTitle: string;
+      verificationSectionDesc: string;
+      socialLinkLabel: string;
+      socialLinkPlaceholder: string;
+      socialLinkHint: string;
+      socialLinkRequired: string;
+      proofPhotoLabel: string;
+      proofPhotoHint: string;
+      uploadProofPhoto: string;
+      replaceProofPhoto: string;
+      proofPhotoRequired: string;
+      addressRequired: string;
+      phoneRequired: string;
+      pendingBannerTitle: string;
+      pendingBannerDesc: string;
+      rejectedBannerTitle: string;
+      rejectedBannerDesc: string;
+      verifiedBadge: string;
+      pendingBadge: string;
+      rejectedBadge: string;
     };
     barbersPage: {
       title: string;
@@ -354,6 +375,8 @@ export interface Dictionary {
     reviewCommentRequired: string;
     guestReviewer: string;
     basedOnReviews: string;
+    bookingUnavailableTitle: string;
+    bookingUnavailableDesc: string;
   };
   myBookingsPage: {
     title: string;
@@ -510,6 +533,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         signInRequiredDesc:
           "Barbershopingizni boshqarish uchun egasi sifatida tizimga kiring.",
         signInButton: "Kirish sahifasiga o'tish",
+        registerAsOwnerButton: "Barbershop egasi sifatida ro'yxatdan o'tish",
         createShopFirst: "Avval barbershopingizni yarating",
         createShopFirstDesc:
           "Ustalar va xizmatlarni qo'shishdan oldin salon ma'lumotlarini to'ldiring.",
@@ -575,6 +599,29 @@ export const dictionaries: Record<Locale, Dictionary> = {
         noCoverYet: "Asosiy rasm hali tanlanmagan",
         coverUpdated: "Asosiy rasm muvaffaqiyatli yangilandi.",
         coverRemoved: "Asosiy rasm olib tashlandi.",
+        verificationSectionTitle: "Biznesni tasdiqlash (Verifikatsiya)",
+        verificationSectionDesc:
+          "Haqiqiy barbershop ekanligini tasdiqlash uchun Instagram/xarita havolasi va salon fasadi yoki guvohnoma rasmini yuklang.",
+        socialLinkLabel: "Instagram yoki Yandex Maps / 2GIS havolasi",
+        socialLinkPlaceholder: "https://instagram.com/barbershop yoki Yandex Maps / 2GIS havola",
+        socialLinkHint: "Instagram profili, Yandex Maps yoki 2GIS manzil havolasini kiriting.",
+        socialLinkRequired: "Instagram, Yandex Maps yoki 2GIS havolasini kiriting.",
+        proofPhotoLabel: "Salon fasadi yoki Guvohnoma rasmi",
+        proofPhotoHint: "Barbershop tashqi ko'rinishi (fasad) yoki davlat ro'yxatidan o'tganlik guvohnomasi rasmini yuklang.",
+        uploadProofPhoto: "Tasdiqlovchi rasm yuklash",
+        replaceProofPhoto: "Rasmni almashtirish",
+        proofPhotoRequired: "Salon fasadi yoki guvohnoma rasmini yuklang.",
+        addressRequired: "Ko'cha manzilini kiriting.",
+        phoneRequired: "To'liq +998 telefon raqamini kiriting.",
+        pendingBannerTitle: "Barbershopingiz tekshiruvda",
+        pendingBannerDesc:
+          "Barbershopingiz ko'rib chiqilmoqda. BRONIM Admin tomonidan tasdiqlangach, 30 kunlik bepul sinov muddati boshlanadi va saloningiz asosiy sahifada ko'rinadi.",
+        rejectedBannerTitle: "Verifikatsiya rad etildi",
+        rejectedBannerDesc:
+          "Arizangiz tasdiqlanmadi. Ma'lumotlarni tekshirib yangilang yoki BRONIM qo'llab-quvvatlash xizmati bilan bog'laning.",
+        verifiedBadge: "Tasdiqlangan",
+        pendingBadge: "Tekshiruvda",
+        rejectedBadge: "Rad etilgan",
       },
       barbersPage: {
         title: "Ustalar va ish jadvali",
@@ -768,6 +815,9 @@ export const dictionaries: Record<Locale, Dictionary> = {
       reviewCommentRequired: "Iltimos, sharh matnini yozing.",
       guestReviewer: "Mijoz",
       basedOnReviews: "ta sharh asosida",
+      bookingUnavailableTitle: "Onlayn bron qilish vaqtincha mavjud emas",
+      bookingUnavailableDesc:
+        "Ushbu barbershopda onlayn yozilish hozircha faol emas. Iltimos, keyinroq urinib ko'ring yoki telefon orqali bog'laning.",
     },
     myBookingsPage: {
       title: "Mening bronlarim",
@@ -922,6 +972,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         signInRequiredDesc:
           "Для управления барбершопом войдите в аккаунт владельца.",
         signInButton: "Перейти ко входу",
+        registerAsOwnerButton: "Зарегистрироваться как владелец",
         createShopFirst: "Сначала создайте профиль барбершопа",
         createShopFirstDesc:
           "Заполните информацию о салоне перед добавлением барберов и услуг.",
@@ -987,6 +1038,29 @@ export const dictionaries: Record<Locale, Dictionary> = {
         noCoverYet: "Обложка ещё не выбрана",
         coverUpdated: "Обложка успешно обновлена.",
         coverRemoved: "Обложка удалена.",
+        verificationSectionTitle: "Верификация барбершопа",
+        verificationSectionDesc:
+          "Укажите ссылку на Instagram или карту и загрузите фото фасада / свидетельства (Guvohnoma) для подтверждения бизнеса.",
+        socialLinkLabel: "Ссылка на Instagram или Yandex Maps / 2GIS",
+        socialLinkPlaceholder: "https://instagram.com/barbershop или ссылка на Yandex Maps / 2GIS",
+        socialLinkHint: "Ссылка на страницу в Instagram, точку на Yandex Maps или 2GIS.",
+        socialLinkRequired: "Укажите ссылку на Instagram, Yandex Maps или 2GIS.",
+        proofPhotoLabel: "Фото фасада или свидетельства (Guvohnoma)",
+        proofPhotoHint: "Загрузите фото вывески/входа барбершопа или свидетельства о регистрации.",
+        uploadProofPhoto: "Загрузить фото для проверки",
+        replaceProofPhoto: "Заменить фото",
+        proofPhotoRequired: "Загрузите фото фасада или свидетельства (Guvohnoma).",
+        addressRequired: "Введите адрес барбершопа.",
+        phoneRequired: "Введите корректный номер +998.",
+        pendingBannerTitle: "Ваш барбершоп на проверке",
+        pendingBannerDesc:
+          "Ваш барбершоп находится на рассмотрении. После подтверждения администратором BRONIM запустится 30-дневный бесплатный пробный период, и салон появится в каталоге.",
+        rejectedBannerTitle: "Верификация отклонена",
+        rejectedBannerDesc:
+          "Заявка была отклонена. Проверьте данные и обновите профиль или свяжитесь с поддержкой BRONIM.",
+        verifiedBadge: "Проверен",
+        pendingBadge: "На проверке",
+        rejectedBadge: "Отклонён",
       },
       barbersPage: {
         title: "Барберы и график работы",
@@ -1180,6 +1254,9 @@ export const dictionaries: Record<Locale, Dictionary> = {
       reviewCommentRequired: "Пожалуйста, напишите текст отзыва.",
       guestReviewer: "Клиент",
       basedOnReviews: "на основе отзывов:",
+      bookingUnavailableTitle: "Онлайн-запись временно недоступна",
+      bookingUnavailableDesc:
+        "Онлайн-бронирование в этот барбершоп временно приостановлено. Пожалуйста, попробуйте позже или свяжитесь по телефону.",
     },
     myBookingsPage: {
       title: "Мои записи",
@@ -1334,6 +1411,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         signInRequiredDesc:
           "Please sign in with your owner account to manage your barbershop.",
         signInButton: "Go to sign in",
+        registerAsOwnerButton: "Register as Barbershop Owner",
         createShopFirst: "Create your barbershop first",
         createShopFirstDesc:
           "Set up your shop profile before adding barbers and services.",
@@ -1399,6 +1477,29 @@ export const dictionaries: Record<Locale, Dictionary> = {
         noCoverYet: "No cover image set yet",
         coverUpdated: "Shop cover image updated.",
         coverRemoved: "Shop cover image removed.",
+        verificationSectionTitle: "Business Verification",
+        verificationSectionDesc:
+          "Submit your Instagram or map link and upload a storefront or Guvohnoma certificate photo so BRONIM Admin can verify your shop.",
+        socialLinkLabel: "Instagram URL or Yandex Maps / 2GIS Link",
+        socialLinkPlaceholder: "https://instagram.com/yourshop or Yandex Maps / 2GIS link",
+        socialLinkHint: "Provide a link to your Instagram profile, Yandex Maps, or 2GIS listing.",
+        socialLinkRequired: "Please provide your Instagram, Yandex Maps, or 2GIS link.",
+        proofPhotoLabel: "Storefront / Guvohnoma Certificate Photo",
+        proofPhotoHint: "Upload a clear photo of your shop storefront or business registration certificate (Guvohnoma).",
+        uploadProofPhoto: "Upload Verification Photo",
+        replaceProofPhoto: "Replace Photo",
+        proofPhotoRequired: "Please upload a storefront or Guvohnoma certificate photo.",
+        addressRequired: "Please enter your street address.",
+        phoneRequired: "Please enter a valid +998 phone number.",
+        pendingBannerTitle: "Your barbershop is under review",
+        pendingBannerDesc:
+          "Your barbershop is under review. Once verified by BRONIM Admin, your 30-day free trial will start and your shop will go live on the marketplace.",
+        rejectedBannerTitle: "Verification not approved",
+        rejectedBannerDesc:
+          "Your verification request was not approved. Please review your shop details or contact BRONIM support.",
+        verifiedBadge: "Verified",
+        pendingBadge: "Pending Review",
+        rejectedBadge: "Rejected",
       },
       barbersPage: {
         title: "Barbers & Working Hours",
@@ -1592,6 +1693,9 @@ export const dictionaries: Record<Locale, Dictionary> = {
       reviewCommentRequired: "Please write a short comment for your review.",
       guestReviewer: "Customer",
       basedOnReviews: "based on reviews:",
+      bookingUnavailableTitle: "Online booking temporarily unavailable",
+      bookingUnavailableDesc:
+        "Online appointments for this barbershop are currently paused. Please try again later or call the shop directly.",
     },
     myBookingsPage: {
       title: "My Bookings",

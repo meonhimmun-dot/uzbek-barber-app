@@ -3,11 +3,15 @@
 import Link from "next/link";
 import { CalendarCheck, Scissors, LayoutDashboard } from "lucide-react";
 import { useI18n } from "@/lib/i18n/provider";
+import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { AuthUserMenu } from "@/components/auth-user-menu";
 
 export function SiteHeader() {
   const { t } = useI18n();
+  const { user, role } = useCurrentUser();
+  const isCustomer = Boolean(user && role === "customer");
+  const forBusinessHref = user && role === "owner" ? "/biz" : "/register?role=owner";
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-background/85 backdrop-blur-md">
@@ -43,13 +47,15 @@ export function SiteHeader() {
             <CalendarCheck className="h-3.5 w-3.5 text-primary" />
             {t.nav.myBookings}
           </Link>
-          <Link
-            href="/biz"
-            className="inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-primary"
-          >
-            <LayoutDashboard className="h-3.5 w-3.5" />
-            {t.nav.forBusiness}
-          </Link>
+          {!isCustomer && (
+            <Link
+              href={forBusinessHref}
+              className="inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-primary"
+            >
+              <LayoutDashboard className="h-3.5 w-3.5" />
+              {t.nav.forBusiness}
+            </Link>
+          )}
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-3">

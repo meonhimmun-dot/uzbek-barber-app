@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Store,
   Loader2,
@@ -10,9 +10,14 @@ import {
   MapPin,
   Globe,
   Phone,
+  ShieldCheck,
+  Link2,
+  Upload,
+  FileCheck2,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useI18n } from "@/lib/i18n/provider";
+import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { slugifyShopName, useOwnerShop } from "@/lib/biz/use-owner-shop";
 import {
   formatUzPhone,
@@ -43,9 +48,32 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
+const BUCKET_NAME = "shop-photos";
+
+function sanitizeFilename(name: string): string {
+  const lastDot = name.lastIndexOf(".");
+  const rawExt =
+    lastDot > 0
+      ? name
+          .slice(lastDot + 1)
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, "")
+      : "";
+  const ext = rawExt || "jpg";
+  const rawStem = lastDot > 0 ? name.slice(0, lastDot) : name;
+  const cleanStem = rawStem
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+  return `${cleanStem || "proof"}.${ext}`;
+}
+
 export default function BizSettingsPage() {
   const { t } = useI18n();
+  const { role, loading: roleLoading } = useCurrentUser();
   const { user, shop, setShop, loading, error: loadError } = useOwnerShop();
+  const proofInputRef = useRef<HTMLInputElement | null>(null);
 
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
@@ -54,6 +82,9 @@ export default function BizSettingsPage() {
   const [district, setDistrict] = useState("");
   const [address, setAddress] = useState("");
   const [phone, setPhone] = useState("+998 ");
+  const [socialOrMapLink, setSocialOrMapLink] = useState("");
+  const [verificationProofUrl, setVerificationProofUrl] = useState("");
+  const [uploadingProof, setUploadingProof] = useState(false);
   const [descriptionUz, setDescriptionUz] = useState("");
   const [descriptionRu, setDescriptionRu] = useState("");
 
@@ -73,6 +104,10 @@ export default function BizSettingsPage() {
       setDistrict(shop.district ?? "");
       setAddress(shop.address ?? "");
       setPhone(shop.phone ? formatUzPhone(shop.phone) : "+998 ");
+      setSocialOrMapLink(shop.social_or_map_link ?? "");
+      setVerificationProofUrl(
+        shop.verification_proof_url ?? shop.cover_image_url ?? ""
+      );
       setDescriptionUz(shop.description_uz ?? "");
       setDescriptionRu(shop.description_ru ?? "");
     }
@@ -100,15 +135,64 @@ export default function BizSettingsPage() {
     setSlugTouched(false);
   }
 
+  async function handleProofUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file || !user) return;
+
+    setError(null);
+    setUploadingProof(true);
+    try {
+      const supabase = createClient();
+      const safeName = sanitizeFilename(file.name);
+      const folder = shop ? shop.id : `verification-${user.id}`;
+      const path = `${folder}/proof-${Date.now()}-${safeName}`;
+
+      const { error: uploadErr } = await supabase.storage
+        .from(BUCKET_NAME)
+        .upload(path, file, {
+          cacheControl: "3600",
+          upsert: false,
+          contentType: file.type,
+        });
+
+      if (uploadErr) {
+        setError(
+          `${t.biz.settingsPage.uploadError} (Storage upload: ${uploadErr.message})`
+        );
+        return;
+      }
+
+      const { data: pub } = supabase.storage
+        .from(BUCKET_NAME)
+        .getPublicUrl(path);
+
+      if (pub?.publicUrl) {
+        setVerificationProofUrl(pub.publicUrl);
+      }
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : t.biz.settingsPage.uploadError
+      );
+    } finally {
+      setUploadingProof(false);
+      if (proofInputRef.current) {
+        proofInputRef.current.value = "";
+      }
+    }
+  }
+
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!user) return;
+    if (!user || role !== "owner") return;
 
     setError(null);
     setSuccess(null);
 
     const trimmedName = name.trim();
     const cleanedSlug = slugifyShopName(slug || trimmedName);
+    const trimmedAddress = address.trim();
+    const trimmedSocialLink = socialOrMapLink.trim();
+    const trimmedProofUrl = verificationProofUrl.trim();
 
     if (!trimmedName) {
       setError(t.biz.settingsPage.nameRequired);
@@ -120,25 +204,41 @@ export default function BizSettingsPage() {
       return;
     }
 
-    const hasPhoneDigits = phone.replace(/\D/g, "").length > 3;
-    if (hasPhoneDigits && !isValidUzPhone(phone)) {
-      setError(t.auth.phoneInvalid);
+    if (!trimmedAddress) {
+      setError(t.biz.settingsPage.addressRequired);
       return;
     }
 
-    const normalizedPhone = hasPhoneDigits ? normalizeUzPhone(phone) : null;
+    if (!isValidUzPhone(phone)) {
+      setError(t.biz.settingsPage.phoneRequired);
+      return;
+    }
+
+    if (!trimmedSocialLink) {
+      setError(t.biz.settingsPage.socialLinkRequired);
+      return;
+    }
+
+    if (!shop && !trimmedProofUrl) {
+      setError(t.biz.settingsPage.proofPhotoRequired);
+      return;
+    }
+
+    const normalizedPhone = normalizeUzPhone(phone);
 
     setSaving(true);
     try {
       const supabase = createClient();
-      const payload = {
+      const basePayload = {
         owner_id: user.id,
         name: trimmedName,
         slug: cleanedSlug,
         city,
         district: district.trim() || null,
-        address: address.trim() || null,
+        address: trimmedAddress,
         phone: normalizedPhone,
+        social_or_map_link: trimmedSocialLink,
+        verification_proof_url: trimmedProofUrl || null,
         description_uz: descriptionUz.trim() || null,
         description_ru: descriptionRu.trim() || null,
       };
@@ -146,7 +246,7 @@ export default function BizSettingsPage() {
       if (shop) {
         const { data, error: updateError } = await supabase
           .from("barbershops")
-          .update(payload)
+          .update(basePayload)
           .eq("id", shop.id)
           .eq("owner_id", user.id)
           .select("*")
@@ -163,7 +263,11 @@ export default function BizSettingsPage() {
       } else {
         const { data, error: insertError } = await supabase
           .from("barbershops")
-          .insert(payload)
+          .insert({
+            ...basePayload,
+            verification_status: "pending",
+            subscription_status: "trial",
+          })
           .select("*")
           .single();
 
@@ -184,7 +288,7 @@ export default function BizSettingsPage() {
     }
   }
 
-  if (loading) {
+  if (loading || roleLoading) {
     return (
       <div className="flex min-h-[320px] items-center justify-center gap-2 text-sm text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin text-primary" />
@@ -197,17 +301,37 @@ export default function BizSettingsPage() {
     return <BizAuthRequiredCard />;
   }
 
+  // Strictly prevent customers from seeing the Create Barbershop form
+  if (role !== "owner") {
+    return null;
+  }
+
+  const verificationBadge =
+    shop?.verification_status === "verified" ? (
+      <Badge className="border-emerald-500/40 bg-emerald-500/15 text-emerald-300">
+        {t.biz.settingsPage.verifiedBadge}
+      </Badge>
+    ) : shop?.verification_status === "rejected" ? (
+      <Badge className="border-destructive/40 bg-destructive/15 text-destructive">
+        {t.biz.settingsPage.rejectedBadge}
+      </Badge>
+    ) : shop ? (
+      <Badge className="border-amber-500/40 bg-amber-500/15 text-amber-300">
+        {t.biz.settingsPage.pendingBadge}
+      </Badge>
+    ) : (
+      <Badge>{t.biz.settingsPage.onboardingBadge}</Badge>
+    );
+
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
               {t.biz.settingsPage.title}
             </h1>
-            {!shop && (
-              <Badge>{t.biz.settingsPage.onboardingBadge}</Badge>
-            )}
+            {verificationBadge}
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
             {t.biz.settingsPage.subtitle}
@@ -233,7 +357,9 @@ export default function BizSettingsPage() {
                 {shop ? t.biz.settingsPage.editTitle : t.biz.settingsPage.createTitle}
               </CardTitle>
               <CardDescription>
-                {shop ? `${t.biz.settingsPage.slugPrefix}${shop.slug}` : t.biz.settingsPage.subtitle}
+                {shop
+                  ? `${t.biz.settingsPage.slugPrefix}${shop.slug}`
+                  : t.biz.settingsPage.subtitle}
               </CardDescription>
             </div>
           </div>
@@ -289,7 +415,7 @@ export default function BizSettingsPage() {
                     required
                     value={slug}
                     onChange={(e) => handleSlugChange(e.target.value)}
-                    className="pl-[90px] font-mono text-xs"
+                    className="pl-[82px] font-mono text-xs"
                     placeholder="qoraqosh-barber"
                   />
                 </div>
@@ -299,7 +425,7 @@ export default function BizSettingsPage() {
               </div>
             </div>
 
-            {/* Location */}
+            {/* Location & Phone */}
             <div className="space-y-4 rounded-xl border border-border/70 bg-secondary/20 p-4">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 <MapPin className="h-3.5 w-3.5 text-primary" />
@@ -345,10 +471,11 @@ export default function BizSettingsPage() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="shop-address">
-                    {t.biz.settingsPage.addressLabel}
+                    {t.biz.settingsPage.addressLabel} *
                   </Label>
                   <Input
                     id="shop-address"
+                    required
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
                     placeholder={t.biz.settingsPage.addressPlaceholder}
@@ -358,14 +485,127 @@ export default function BizSettingsPage() {
                 <div className="space-y-2">
                   <Label htmlFor="shop-phone" className="flex items-center gap-1.5">
                     <Phone className="h-3.5 w-3.5 text-primary" />
-                    {t.biz.settingsPage.phoneLabel}
+                    {t.biz.settingsPage.phoneLabel} *
                   </Label>
                   <UzPhoneInput
                     id="shop-phone"
+                    required
                     value={phone}
                     onValueChange={setPhone}
                   />
                 </div>
+              </div>
+            </div>
+
+            {/* Business Verification Section */}
+            <div className="space-y-4 rounded-xl border border-primary/25 bg-primary/5 p-4">
+              <div className="flex items-start gap-2.5">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                    {t.biz.settingsPage.verificationSectionTitle}
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {t.biz.settingsPage.verificationSectionDesc}
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label
+                  htmlFor="social-map-link"
+                  className="flex items-center gap-1.5"
+                >
+                  <Link2 className="h-3.5 w-3.5 text-primary" />
+                  {t.biz.settingsPage.socialLinkLabel} *
+                </Label>
+                <Input
+                  id="social-map-link"
+                  required
+                  value={socialOrMapLink}
+                  onChange={(e) => setSocialOrMapLink(e.target.value)}
+                  placeholder={t.biz.settingsPage.socialLinkPlaceholder}
+                />
+                <p className="text-[11px] text-muted-foreground">
+                  {t.biz.settingsPage.socialLinkHint}
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <Label className="flex items-center gap-1.5">
+                  <FileCheck2 className="h-3.5 w-3.5 text-primary" />
+                  {t.biz.settingsPage.proofPhotoLabel} {!shop ? "*" : ""}
+                </Label>
+                <p className="text-[11px] text-muted-foreground">
+                  {t.biz.settingsPage.proofPhotoHint}
+                </p>
+
+                <input
+                  ref={proofInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleProofUpload}
+                  className="hidden"
+                />
+
+                {verificationProofUrl ? (
+                  <div className="flex flex-col gap-3 rounded-xl border border-border bg-card/80 p-3 sm:flex-row sm:items-center">
+                    <div className="h-24 w-36 shrink-0 overflow-hidden rounded-lg border border-border bg-background">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={verificationProofUrl}
+                        alt="Verification proof"
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <div className="flex flex-1 flex-col gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-300">
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        {t.biz.common.saved}
+                      </span>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={uploadingProof}
+                        onClick={() => proofInputRef.current?.click()}
+                        className="w-fit"
+                      >
+                        {uploadingProof ? (
+                          <>
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            {t.biz.settingsPage.uploading}
+                          </>
+                        ) : (
+                          <>
+                            <Upload className="h-3.5 w-3.5" />
+                            {t.biz.settingsPage.replaceProofPhoto}
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={uploadingProof}
+                    onClick={() => proofInputRef.current?.click()}
+                    className="w-full border-dashed border-primary/40 py-6"
+                  >
+                    {uploadingProof ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        {t.biz.settingsPage.uploading}
+                      </>
+                    ) : (
+                      <>
+                        <Upload className="h-4 w-4 text-primary" />
+                        {t.biz.settingsPage.uploadProofPhoto}
+                      </>
+                    )}
+                  </Button>
+                )}
               </div>
             </div>
 
@@ -404,7 +644,7 @@ export default function BizSettingsPage() {
             </div>
 
             <div className="flex justify-end pt-2">
-              <Button type="submit" size="lg" disabled={saving}>
+              <Button type="submit" size="lg" disabled={saving || uploadingProof}>
                 {saving ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />

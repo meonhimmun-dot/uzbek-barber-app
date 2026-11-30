@@ -16,6 +16,8 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { useI18n } from "@/lib/i18n/provider";
 import { getLocalizedValue } from "@/lib/i18n/helpers";
+import { useCurrentUser } from "@/lib/auth/use-current-user";
+import { isShopSubscriptionExpired } from "@/lib/biz/subscription";
 import { formatUZS } from "@/lib/uzbekistan/currency";
 import { formatTashkentTime } from "@/lib/uzbekistan/timezone";
 import {
@@ -49,6 +51,7 @@ interface EnrichedShop {
 
 export default function HomePage() {
   const { locale, t } = useI18n();
+  const { user, role } = useCurrentUser();
   const [query, setQuery] = useState("");
   const [selectedCity, setSelectedCity] = useState<UzbekistanCity | "">("");
 
@@ -73,11 +76,12 @@ export default function HomePage() {
       try {
         const supabase = createClient();
 
-        // Development mode: fetch ALL barbershops regardless of is_approved
+        // Only display verified barbershops on the public marketplace
         const [shopsRes, servicesRes, reviewsRes] = await Promise.all([
           supabase
             .from("barbershops")
             .select("*")
+            .eq("verification_status", "verified")
             .order("created_at", { ascending: false }),
           supabase.from("services").select("*"),
           supabase.from("reviews").select("id, barbershop_id, rating"),
@@ -479,12 +483,18 @@ export default function HomePage() {
                         </span>
                       </div>
 
-                      <Button asChild size="sm">
-                        <Link href={`/barbershops/${shop.slug}`}>
-                          {t.home.bookNow}
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </Link>
-                      </Button>
+                      {isShopSubscriptionExpired(shop) ? (
+                        <Button size="sm" variant="outline" disabled>
+                          {t.shopProfile.bookingUnavailableTitle}
+                        </Button>
+                      ) : (
+                        <Button asChild size="sm">
+                          <Link href={`/barbershops/${shop.slug}`}>
+                            {t.home.bookNow}
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </Link>
+                        </Button>
+                      )}
                     </CardFooter>
                   </Card>
                 );
@@ -494,25 +504,27 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* Owner CTA */}
-      <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-primary/25 bg-gradient-to-br from-card via-card to-primary/10 p-6 sm:flex-row sm:items-center sm:p-8">
-          <div className="max-w-xl space-y-2">
-            <h3 className="text-xl font-bold tracking-tight sm:text-2xl">
-              {t.home.ownerCtaTitle}
-            </h3>
-            <p className="text-sm text-muted-foreground sm:text-base">
-              {t.home.ownerCtaSubtitle}
-            </p>
+      {/* Owner CTA (hidden for logged-in customers) */}
+      {!(user && role === "customer") && (
+        <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
+          <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-primary/25 bg-gradient-to-br from-card via-card to-primary/10 p-6 sm:flex-row sm:items-center sm:p-8">
+            <div className="max-w-xl space-y-2">
+              <h3 className="text-xl font-bold tracking-tight sm:text-2xl">
+                {t.home.ownerCtaTitle}
+              </h3>
+              <p className="text-sm text-muted-foreground sm:text-base">
+                {t.home.ownerCtaSubtitle}
+              </p>
+            </div>
+            <Button asChild size="lg" className="shrink-0">
+              <Link href={user && role === "owner" ? "/biz" : "/register?role=owner"}>
+                {t.home.ownerCtaButton}
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
           </div>
-          <Button asChild size="lg" className="shrink-0">
-            <Link href="/biz">
-              {t.home.ownerCtaButton}
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </Button>
-        </div>
-      </section>
+        </section>
+      )}
       {/* Footer */}
       <footer className="border-t border-border/70 bg-card/40">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:px-6">

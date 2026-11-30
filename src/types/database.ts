@@ -29,6 +29,10 @@ export const UZBEKISTAN_CITIES: UzbekistanCity[] = [
   "Fergana",
 ];
 
+export type VerificationStatus = "pending" | "verified" | "rejected";
+
+export type SubscriptionStatus = "trial" | "active" | "expired";
+
 export interface Barbershop {
   id: string;
   owner_id: string;
@@ -44,6 +48,14 @@ export interface Barbershop {
   gallery_urls?: string[] | null;
   is_active?: boolean;
   is_approved?: boolean;
+  verification_status?: VerificationStatus | null;
+  subscription_status?: SubscriptionStatus | null;
+  trial_ends_at?: string | null;
+  subscription_expires_at?: string | null;
+  social_or_map_link?: string | null;
+  verification_proof_url?: string | null;
+  telegram_chat_id?: string | null;
+  rejection_reason?: string | null;
   rating?: number | null;
   created_at?: string;
   updated_at?: string;

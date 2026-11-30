@@ -1,7 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Scissors,
   LayoutDashboard,
@@ -10,8 +11,13 @@ import {
   UserCheck,
   Store,
   ArrowLeft,
+  Clock,
+  AlertTriangle,
+  Loader2,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/provider";
+import { useCurrentUser } from "@/lib/auth/use-current-user";
+import { useOwnerShop } from "@/lib/biz/use-owner-shop";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { AuthUserMenu } from "@/components/auth-user-menu";
 import { cn } from "@/lib/utils";
@@ -19,6 +25,25 @@ import { cn } from "@/lib/utils";
 export default function BizLayout({ children }: { children: React.ReactNode }) {
   const { t } = useI18n();
   const pathname = usePathname();
+  const router = useRouter();
+  const { user, role, loading: authLoading } = useCurrentUser();
+  const { shop } = useOwnerShop();
+
+  // Strictly block customers from accessing any /biz route
+  useEffect(() => {
+    if (!authLoading && user && role !== "owner") {
+      router.replace("/my-bookings");
+    }
+  }, [authLoading, user, role, router]);
+
+  if (authLoading || (user && role !== "owner")) {
+    return (
+      <div className="flex min-h-screen items-center justify-center gap-2 bg-background text-sm text-muted-foreground">
+        <Loader2 className="h-5 w-5 animate-spin text-primary" />
+        <span>{t.biz.common.loading}</span>
+      </div>
+    );
+  }
 
   const navItems = [
     { href: "/biz", label: t.biz.overview, icon: LayoutDashboard, exact: true },
@@ -32,6 +57,8 @@ export default function BizLayout({ children }: { children: React.ReactNode }) {
     if (exact) return pathname === href;
     return pathname === href || pathname.startsWith(`${href}/`);
   };
+
+  const verificationStatus = shop?.verification_status ?? null;
 
   return (
     <div className="min-h-screen bg-background md:flex">
@@ -105,6 +132,45 @@ export default function BizLayout({ children }: { children: React.ReactNode }) {
         </header>
 
         <main className="flex-1 p-4 pb-24 sm:p-6 sm:pb-24 md:pb-8 lg:p-8">
+          {/* Verification Status Banner */}
+          {shop && verificationStatus === "pending" && (
+            <div className="mx-auto mb-6 max-w-5xl rounded-2xl border border-amber-500/45 bg-amber-500/12 p-4 shadow-sm">
+              <div className="flex items-start gap-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-300">
+                  <Clock className="h-5 w-5" />
+                </div>
+                <div className="space-y-1">
+                  <p className="text-sm font-semibold text-amber-200">
+                    {t.biz.settingsPage.pendingBannerTitle}
+                  </p>
+                  <p className="text-xs leading-relaxed text-amber-100/85 sm:text-sm">
+                    {t.biz.settingsPage.pendingBannerDesc}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {shop && verificationStatus === "rejected" && (
+            <div className="mx-auto mb-6 max-w-5xl rounded-2xl border border-destructive/50 bg-destructive/12 p-4 shadow-sm">
+              <div className="flex items-start gap-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-destructive/20 text-destructive">
+                  <AlertTriangle className="h-5 w-5" />
+                </div>
+                <div className="space-y-1">
+                  <p className="text-sm font-semibold text-destructive">
+                    {t.biz.settingsPage.rejectedBannerTitle}
+                  </p>
+                  <p className="text-xs leading-relaxed text-destructive/90 sm:text-sm">
+                    {shop.rejection_reason?.trim()
+                      ? `${shop.rejection_reason.trim()} — ${t.biz.settingsPage.rejectedBannerDesc}`
+                      : t.biz.settingsPage.rejectedBannerDesc}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
           {children}
         </main>
       </div>

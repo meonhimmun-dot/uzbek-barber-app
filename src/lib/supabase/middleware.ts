@@ -39,7 +39,29 @@ export async function updateSession(request: NextRequest) {
   });
 
   // Refresh session if expired - required for Server Components
-  await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  // Strictly block customers from accessing /biz routes
+  if (user && request.nextUrl.pathname.startsWith("/biz")) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    const role =
+      profile?.role ??
+      (user.user_metadata?.role === "owner" ? "owner" : "customer");
+
+    if (role !== "owner") {
+      const redirectUrl = request.nextUrl.clone();
+      redirectUrl.pathname = "/my-bookings";
+      redirectUrl.search = "";
+      return NextResponse.redirect(redirectUrl);
+    }
+  }
 
   return supabaseResponse;
 }
