@@ -12,6 +12,9 @@ import {
   X,
   Power,
   Award,
+  ChevronDown,
+  Coffee,
+  CalendarOff,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useI18n } from "@/lib/i18n/provider";
@@ -111,6 +114,10 @@ export default function BizBarbersPage() {
   const [bioUz, setBioUz] = useState("");
   const [bioRu, setBioRu] = useState("");
   const [isActive, setIsActive] = useState(true);
+  const [daysOff, setDaysOff] = useState<number[]>([]);
+  const [breakStart, setBreakStart] = useState("");
+  const [breakEnd, setBreakEnd] = useState("");
+  const [breaksOpen, setBreaksOpen] = useState(false);
   const [schedule, setSchedule] = useState<DayScheduleDraft[]>(
     createDefaultSchedule()
   );
@@ -185,6 +192,10 @@ export default function BizBarbersPage() {
     setBioUz("");
     setBioRu("");
     setIsActive(true);
+    setDaysOff([]);
+    setBreakStart("");
+    setBreakEnd("");
+    setBreaksOpen(false);
     setSchedule(createDefaultSchedule());
     setModalError(null);
     setModalOpen(true);
@@ -197,9 +208,36 @@ export default function BizBarbersPage() {
     setBioUz(barber.bio_uz ?? "");
     setBioRu(barber.bio_ru ?? "");
     setIsActive(barber.is_active !== false);
+    const existingDaysOff = Array.isArray(barber.days_off)
+      ? barber.days_off
+      : [];
+    const existingBreakStart = normalizeTimeValue(barber.break_start, "");
+    const existingBreakEnd = normalizeTimeValue(barber.break_end, "");
+    setDaysOff(existingDaysOff);
+    setBreakStart(existingBreakStart);
+    setBreakEnd(existingBreakEnd);
+    setBreaksOpen(
+      existingDaysOff.length > 0 || Boolean(existingBreakStart && existingBreakEnd)
+    );
     setSchedule(mergeScheduleWithRows(hoursByBarber[barber.id] ?? []));
     setModalError(null);
     setModalOpen(true);
+  }
+
+  function toggleDayOffPill(dayOfWeek: number) {
+    setDaysOff((prev) => {
+      const nextIsOff = !prev.includes(dayOfWeek);
+      setSchedule((sched) =>
+        sched.map((item) =>
+          item.day_of_week === dayOfWeek
+            ? { ...item, is_day_off: nextIsOff }
+            : item
+        )
+      );
+      return nextIsOff
+        ? [...prev, dayOfWeek]
+        : prev.filter((d) => d !== dayOfWeek);
+    });
   }
 
   function updateDaySchedule(
@@ -223,6 +261,15 @@ export default function BizBarbersPage() {
       return;
     }
 
+    if ((breakStart && !breakEnd) || (!breakStart && breakEnd)) {
+      setModalError(t.biz.barbersPage.breakInvalidError);
+      return;
+    }
+    if (breakStart && breakEnd && breakEnd <= breakStart) {
+      setModalError(t.biz.barbersPage.breakInvalidError);
+      return;
+    }
+
     setSaving(true);
     setModalError(null);
     setSuccess(null);
@@ -236,6 +283,9 @@ export default function BizBarbersPage() {
         bio_uz: bioUz.trim() || null,
         bio_ru: bioRu.trim() || null,
         is_active: isActive,
+        days_off: daysOff,
+        break_start: breakStart || null,
+        break_end: breakEnd || null,
       };
 
       let savedBarberId = editingBarber?.id;
@@ -484,25 +534,58 @@ export default function BizBarbersPage() {
                       )}
                     </div>
                     <div className="grid grid-cols-7 gap-1">
-                      {barberHours.map((day) => (
-                        <div
-                          key={day.day_of_week}
-                          className={cn(
-                            "rounded-md py-1 text-center text-[10px] font-medium",
-                            day.is_day_off
-                              ? "bg-muted/60 text-muted-foreground/60 line-through"
-                              : "bg-primary/15 text-primary"
-                          )}
-                          title={`${t.biz.barbersPage.days[day.day_of_week]}: ${
-                            day.is_day_off
-                              ? t.biz.barbersPage.dayOff
-                              : `${day.start_time}-${day.end_time}`
-                          }`}
-                        >
-                          {t.biz.barbersPage.days[day.day_of_week]?.slice(0, 2)}
-                        </div>
-                      ))}
+                      {barberHours.map((day) => {
+                        const isOff =
+                          day.is_day_off ||
+                          (Array.isArray(barber.days_off) &&
+                            barber.days_off.includes(day.day_of_week));
+                        return (
+                          <div
+                            key={day.day_of_week}
+                            className={cn(
+                              "rounded-md py-1 text-center text-[10px] font-medium",
+                              isOff
+                                ? "bg-muted/60 text-muted-foreground/60 line-through"
+                                : "bg-primary/15 text-primary"
+                            )}
+                            title={`${t.biz.barbersPage.days[day.day_of_week]}: ${
+                              isOff
+                                ? t.biz.barbersPage.dayOff
+                                : `${day.start_time}-${day.end_time}`
+                            }`}
+                          >
+                            {t.biz.barbersPage.shortDays[day.day_of_week]}
+                          </div>
+                        );
+                      })}
                     </div>
+
+                    {((Array.isArray(barber.days_off) &&
+                      barber.days_off.length > 0) ||
+                      (barber.break_start && barber.break_end)) && (
+                      <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-border/60 pt-2">
+                        {Array.isArray(barber.days_off) &&
+                          barber.days_off.length > 0 && (
+                            <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-300">
+                              <CalendarOff className="h-3 w-3" />
+                              {t.biz.barbersPage.offBadgePrefix}{" "}
+                              {DISPLAY_DAY_ORDER.filter((d) =>
+                                barber.days_off!.includes(d)
+                              )
+                                .map((d) => t.biz.barbersPage.shortDays[d])
+                                .join(", ")}
+                            </span>
+                          )}
+                        {barber.break_start && barber.break_end && (
+                          <span className="inline-flex items-center gap-1 rounded-md border border-border bg-secondary/70 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                            <Coffee className="h-3 w-3 text-primary" />
+                            {t.biz.barbersPage.breakBadgePrefix}{" "}
+                            {normalizeTimeValue(barber.break_start, "")}–
+                            {normalizeTimeValue(barber.break_end, "")}
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   {/* Actions */}
@@ -657,6 +740,109 @@ export default function BizBarbersPage() {
                     className="h-4 w-4 accent-[#d9a441]"
                   />
                 </label>
+
+                {/* Collapsible Schedule & Breaks (Optional) */}
+                <div className="rounded-xl border border-border/80 bg-secondary/20">
+                  <button
+                    type="button"
+                    onClick={() => setBreaksOpen((prev) => !prev)}
+                    className="flex w-full items-center justify-between px-4 py-3 text-left text-sm font-semibold text-foreground cursor-pointer"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Coffee className="h-4 w-4 text-primary" />
+                      {t.biz.barbersPage.scheduleBreaksTitle}
+                    </span>
+                    <ChevronDown
+                      className={cn(
+                        "h-4 w-4 text-muted-foreground transition-transform",
+                        breaksOpen && "rotate-180"
+                      )}
+                    />
+                  </button>
+
+                  {breaksOpen && (
+                    <div className="space-y-4 border-t border-border/70 px-4 py-4">
+                      {/* Weekly Days Off Pills */}
+                      <div className="space-y-2">
+                        <Label className="text-xs text-muted-foreground">
+                          {t.biz.barbersPage.weeklyDaysOffLabel}
+                        </Label>
+                        <div className="grid grid-cols-7 gap-1.5">
+                          {DISPLAY_DAY_ORDER.map((dayNum) => {
+                            const selected = daysOff.includes(dayNum);
+                            return (
+                              <button
+                                key={dayNum}
+                                type="button"
+                                onClick={() => toggleDayOffPill(dayNum)}
+                                className={cn(
+                                  "h-9 rounded-lg border text-xs font-semibold transition-colors cursor-pointer",
+                                  selected
+                                    ? "border-amber-500/60 bg-amber-500/20 text-amber-200"
+                                    : "border-border bg-card/70 text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                                )}
+                                title={t.biz.barbersPage.days[dayNum]}
+                              >
+                                {t.biz.barbersPage.shortDays[dayNum]}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Daily Break Time */}
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <Label className="text-xs text-muted-foreground">
+                            {t.biz.barbersPage.dailyBreakLabel}
+                          </Label>
+                          {(breakStart || breakEnd) && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setBreakStart("");
+                                setBreakEnd("");
+                              }}
+                              className="text-xs font-medium text-primary hover:underline cursor-pointer"
+                            >
+                              {t.biz.barbersPage.clearBreak}
+                            </button>
+                          )}
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                          <div className="space-y-1">
+                            <Label
+                              htmlFor="barber-break-start"
+                              className="text-[11px] text-muted-foreground"
+                            >
+                              {t.biz.barbersPage.breakStartLabel}
+                            </Label>
+                            <Input
+                              id="barber-break-start"
+                              type="time"
+                              value={breakStart}
+                              onChange={(e) => setBreakStart(e.target.value)}
+                            />
+                          </div>
+                          <div className="space-y-1">
+                            <Label
+                              htmlFor="barber-break-end"
+                              className="text-[11px] text-muted-foreground"
+                            >
+                              {t.biz.barbersPage.breakEndLabel}
+                            </Label>
+                            <Input
+                              id="barber-break-end"
+                              type="time"
+                              value={breakEnd}
+                              onChange={(e) => setBreakEnd(e.target.value)}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
 
                 {/* 7-Day Weekly Schedule Editor */}
                 <div className="space-y-3 rounded-xl border border-border/80 bg-secondary/20 p-4">

@@ -81,6 +81,32 @@ const BLOCKING_STATUSES = new Set(["pending", "confirmed", "blocked"]);
 const DEFAULT_WORK_START_MIN = 9 * 60; // 09:00
 const DEFAULT_WORK_END_MIN = 21 * 60; // 21:00
 
+function isBarberOffOnDay(
+  barber: Barber,
+  dayOfWeek: number,
+  workingHoursByBarber: Record<string, BarberWorkingHour[]>
+): boolean {
+  if (Array.isArray(barber.days_off) && barber.days_off.includes(dayOfWeek)) {
+    return true;
+  }
+  const dayHours = (workingHoursByBarber[barber.id] ?? []).find(
+    (h) => h.day_of_week === dayOfWeek
+  );
+  return Boolean(dayHours?.is_day_off);
+}
+
+function overlapsBarberBreak(
+  barber: Barber,
+  slotStartMin: number,
+  slotEndMin: number
+): boolean {
+  if (!barber.break_start || !barber.break_end) return false;
+  const breakStart = hhmmToMinutes(barber.break_start);
+  const breakEnd = hhmmToMinutes(barber.break_end);
+  if (breakEnd <= breakStart) return false;
+  return slotStartMin < breakEnd && slotEndMin > breakStart;
+}
+
 export function BookingWizard({
   shop,
   barbers,
@@ -217,9 +243,32 @@ export function BookingWizard({
     }
   }, [step, fetchDayBookings]);
 
+  const selectedDayOfWeek = useMemo(
+    () => getTashkentDayOfWeek(selectedDate),
+    [selectedDate]
+  );
+
+  const selectedSpecificBarber = useMemo(
+    () =>
+      selectedBarberId === "any"
+        ? null
+        : barbers.find((b) => b.id === selectedBarberId) ?? null,
+    [barbers, selectedBarberId]
+  );
+
+  const selectedBarberIsOffOnDate = useMemo(() => {
+    if (!selectedSpecificBarber) return false;
+    return isBarberOffOnDay(
+      selectedSpecificBarber,
+      selectedDayOfWeek,
+      workingHoursByBarber
+    );
+  }, [selectedSpecificBarber, selectedDayOfWeek, workingHoursByBarber]);
+
   // Compute available 30-min slots in Asia/Tashkent
   const availableSlots = useMemo<AvailableSlot[]>(() => {
     if (barbers.length === 0) return [];
+    if (selectedBarberIsOffOnDate) return [];
 
     const candidateBarbers =
       selectedBarberId === "any"
@@ -228,7 +277,7 @@ export function BookingWizard({
 
     if (candidateBarbers.length === 0) return [];
 
-    const dayOfWeek = getTashkentDayOfWeek(selectedDate);
+    const dayOfWeek = selectedDayOfWeek;
     const isToday = selectedDate === getTodayTashkentDateStr();
     const nowMinutes = isToday
       ? getTashkentMinutesFromIso(new Date().toISOString())
@@ -266,10 +315,10 @@ export function BookingWizard({
     const slotsMap = new Map<number, string[]>();
 
     for (const barber of candidateBarbers) {
+      if (isBarberOffOnDay(barber, dayOfWeek, workingHoursByBarber)) continue;
+
       const hoursList = workingHoursByBarber[barber.id] ?? [];
       const dayHours = hoursList.find((h) => h.day_of_week === dayOfWeek);
-
-      if (dayHours?.is_day_off) continue;
 
       const workStart = dayHours
         ? hhmmToMinutes(dayHours.start_time)
@@ -291,6 +340,10 @@ export function BookingWizard({
         if (isToday && slotStart <= nowMinutes + 15) continue;
 
         const slotEnd = slotStart + totalDurationMinutes;
+
+        // Exclude slots overlapping the barber's daily break
+        if (overlapsBarberBreak(barber, slotStart, slotEnd)) continue;
+
         const hasOverlap = busyIntervals.some(
           (interval) => slotStart < interval.end && slotEnd > interval.start
         );
@@ -313,6 +366,8 @@ export function BookingWizard({
   }, [
     barbers,
     selectedBarberId,
+    selectedBarberIsOffOnDate,
+    selectedDayOfWeek,
     selectedDate,
     dayBookings,
     workingHoursByBarber,
@@ -760,29 +815,49 @@ export function BookingWizard({
                   </div>
                 </button>
 
-                {barbers.map((barber) => (
-                  <button
-                    key={barber.id}
-                    type="button"
-                    onClick={() => setSelectedBarberId(barber.id)}
-                    className={cn(
-                      "flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-all cursor-pointer",
-                      selectedBarberId === barber.id
-                        ? "border-primary bg-primary/15 ring-1 ring-primary/40"
-                        : "border-border/80 bg-secondary/30 hover:bg-secondary/50"
-                    )}
-                  >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-primary ring-1 ring-border">
-                      <Scissors className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold">{barber.name}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {t.biz.barbersPage.levels[barber.level ?? "senior"]}
-                      </p>
-                    </div>
-                  </button>
-                ))}
+                {barbers.map((barber) => {
+                  const barberDaysOff = Array.isArray(barber.days_off)
+                    ? barber.days_off
+                    : [];
+                  const offDaysLabel = barberDaysOff
+                    .map((d) => t.biz.barbersPage.shortDays[d])
+                    .filter(Boolean)
+                    .join(", ");
+                  const breakLabel =
+                    barber.break_start && barber.break_end
+                      ? `${barber.break_start.slice(0, 5)}–${barber.break_end.slice(0, 5)}`
+                      : "";
+
+                  return (
+                    <button
+                      key={barber.id}
+                      type="button"
+                      onClick={() => setSelectedBarberId(barber.id)}
+                      className={cn(
+                        "flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-all cursor-pointer",
+                        selectedBarberId === barber.id
+                          ? "border-primary bg-primary/15 ring-1 ring-primary/40"
+                          : "border-border/80 bg-secondary/30 hover:bg-secondary/50"
+                      )}
+                    >
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-primary ring-1 ring-border">
+                        <Scissors className="h-4 w-4" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold">{barber.name}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {t.biz.barbersPage.levels[barber.level ?? "senior"]}
+                          {offDaysLabel
+                            ? ` • ${t.biz.barbersPage.offBadgePrefix} ${offDaysLabel}`
+                            : ""}
+                          {breakLabel
+                            ? ` • ${t.biz.barbersPage.breakBadgePrefix} ${breakLabel}`
+                            : ""}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -870,7 +945,12 @@ export function BookingWizard({
               </span>
             </div>
 
-            {loadingSlots ? (
+            {selectedBarberIsOffOnDate ? (
+              <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-6 text-center text-xs leading-relaxed text-amber-200">
+                <AlertCircle className="mx-auto mb-2 h-5 w-5 text-amber-300" />
+                {t.shopProfile.barberOffOnDate}
+              </div>
+            ) : loadingSlots ? (
               <div className="flex min-h-[140px] items-center justify-center gap-2 text-xs text-muted-foreground">
                 <Loader2 className="h-4 w-4 animate-spin text-primary" />
                 <span>{t.shopProfile.loadingSlots}</span>

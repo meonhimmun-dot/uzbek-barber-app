@@ -85,6 +85,9 @@ export interface Barber {
   bio_ru: string | null;
   avatar_url?: string | null;
   is_active: boolean;
+  days_off?: number[] | null;
+  break_start?: string | null;
+  break_end?: string | null;
   created_at?: string;
   updated_at?: string;
 }

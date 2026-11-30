@@ -257,6 +257,16 @@ export interface Dictionary {
       startTime: string;
       endTime: string;
       days: Record<number, string>;
+      shortDays: Record<number, string>;
+      scheduleBreaksTitle: string;
+      weeklyDaysOffLabel: string;
+      dailyBreakLabel: string;
+      breakStartLabel: string;
+      breakEndLabel: string;
+      clearBreak: string;
+      offBadgePrefix: string;
+      breakBadgePrefix: string;
+      breakInvalidError: string;
       saveButton: string;
       savedMessage: string;
       nameRequired: string;
@@ -354,6 +364,8 @@ export interface Dictionary {
       statusUpdated: string;
       loadError: string;
       updateError: string;
+      barberOffWarning: string;
+      barberBreakWarning: string;
     };
   };
   shopProfile: {
@@ -378,6 +390,7 @@ export interface Dictionary {
     chooseDate: string;
     availableSlots: string;
     noSlotsForDate: string;
+    barberOffOnDate: string;
     loadingSlots: string;
     customerName: string;
     customerNamePlaceholder: string;
@@ -730,6 +743,24 @@ export const dictionaries: Record<Locale, Dictionary> = {
           5: "Juma",
           6: "Shanba",
         },
+        shortDays: {
+          0: "Ya",
+          1: "Du",
+          2: "Se",
+          3: "Ch",
+          4: "Pa",
+          5: "Ju",
+          6: "Sh",
+        },
+        scheduleBreaksTitle: "Dam olish kunlari va tanaffus (ixtiyoriy)",
+        weeklyDaysOffLabel: "Haftalik dam olish kunlari",
+        dailyBreakLabel: "Kunlik tanaffus vaqti",
+        breakStartLabel: "Tanaffus boshlanishi",
+        breakEndLabel: "Tanaffus tugashi",
+        clearBreak: "Tozalash",
+        offBadgePrefix: "Dam:",
+        breakBadgePrefix: "Tanaffus:",
+        breakInvalidError: "Tanaffus tugash vaqti boshlanish vaqtidan keyin bo'lishi kerak.",
         saveButton: "Ustani saqlash",
         savedMessage: "Usta ma'lumotlari va ish jadvali saqlandi.",
         nameRequired: "Usta ismini kiriting.",
@@ -829,6 +860,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
         statusUpdated: "Bron holati yangilandi.",
         loadError: "Jadvalni yuklashda xatolik yuz berdi.",
         updateError: "Holatni yangilashda xatolik yuz berdi.",
+        barberOffWarning: "Eslatma: bu usta ushbu kunda dam olish kunida.",
+        barberBreakWarning: "Eslatma: tanlangan vaqt ustaning kunlik tanaffus vaqtiga to'g'ri kelmoqda.",
       },
     },
     shopProfile: {
@@ -853,6 +886,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
       chooseDate: "Sanani tanlang",
       availableSlots: "Bo'sh vaqtlar (Asia/Tashkent)",
       noSlotsForDate: "Ushbu sana uchun bo'sh vaqt topilmadi. Boshqa kunni tanlang.",
+      barberOffOnDate:
+        "Bu usta ushbu kunda dam oladi. Iltimos, boshqa sanani tanlang yoki «Istalgan bo'sh usta» ni belgilang.",
       loadingSlots: "Bo'sh vaqtlar hisoblanmoqda...",
       customerName: "Ismingiz",
       customerNamePlaceholder: "Masalan: Azizbek Karimov",
@@ -1204,6 +1239,24 @@ export const dictionaries: Record<Locale, Dictionary> = {
           5: "Пятница",
           6: "Суббота",
         },
+        shortDays: {
+          0: "Вс",
+          1: "Пн",
+          2: "Вт",
+          3: "Ср",
+          4: "Чт",
+          5: "Пт",
+          6: "Сб",
+        },
+        scheduleBreaksTitle: "Выходные и перерывы (необязательно)",
+        weeklyDaysOffLabel: "Еженедельные выходные",
+        dailyBreakLabel: "Ежедневный перерыв",
+        breakStartLabel: "Начало перерыва",
+        breakEndLabel: "Конец перерыва",
+        clearBreak: "Очистить",
+        offBadgePrefix: "Вых:",
+        breakBadgePrefix: "Перерыв:",
+        breakInvalidError: "Время окончания перерыва должно быть позже начала.",
         saveButton: "Сохранить барбера",
         savedMessage: "Данные барбера и график работы сохранены.",
         nameRequired: "Введите имя барбера.",
@@ -1303,6 +1356,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
         statusUpdated: "Статус записи обновлён.",
         loadError: "Не удалось загрузить расписание.",
         updateError: "Не удалось обновить статус.",
+        barberOffWarning: "Внимание: у этого барбера выходной в выбранный день.",
+        barberBreakWarning: "Внимание: выбранное время пересекается с перерывом барбера.",
       },
     },
     shopProfile: {
@@ -1327,6 +1382,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
       chooseDate: "Выберите дату",
       availableSlots: "Свободные слоты (Asia/Tashkent)",
       noSlotsForDate: "На эту дату свободных слотов нет. Выберите другой день.",
+      barberOffOnDate:
+        "У этого барбера выходной в выбранный день. Выберите другую дату или «Любой свободный барбер».",
       loadingSlots: "Подбираем свободные слоты...",
       customerName: "Ваше имя",
       customerNamePlaceholder: "Например: Азизбек Каримов",
@@ -1678,6 +1735,24 @@ export const dictionaries: Record<Locale, Dictionary> = {
           5: "Friday",
           6: "Saturday",
         },
+        shortDays: {
+          0: "Sun",
+          1: "Mon",
+          2: "Tue",
+          3: "Wed",
+          4: "Thu",
+          5: "Fri",
+          6: "Sat",
+        },
+        scheduleBreaksTitle: "Schedule & Breaks (Optional)",
+        weeklyDaysOffLabel: "Weekly Days Off",
+        dailyBreakLabel: "Daily Break Time",
+        breakStartLabel: "Break Start",
+        breakEndLabel: "Break End",
+        clearBreak: "Clear",
+        offBadgePrefix: "Off:",
+        breakBadgePrefix: "Break:",
+        breakInvalidError: "Break end time must be after break start time.",
         saveButton: "Save barber",
         savedMessage: "Barber profile and weekly schedule saved.",
         nameRequired: "Please enter the barber's name.",
@@ -1777,6 +1852,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
         statusUpdated: "Booking status updated.",
         loadError: "Failed to load calendar data.",
         updateError: "Failed to update booking status.",
+        barberOffWarning: "Note: this barber is marked off on this day.",
+        barberBreakWarning: "Note: this time overlaps with the barber's daily break.",
       },
     },
     shopProfile: {
@@ -1801,6 +1878,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
       chooseDate: "Choose date",
       availableSlots: "Available slots (Asia/Tashkent)",
       noSlotsForDate: "No available time slots for this date. Please try another day.",
+      barberOffOnDate:
+        "This barber is off on this day. Please choose another date or select Any Available Barber.",
       loadingSlots: "Checking available slots...",
       customerName: "Your name",
       customerNamePlaceholder: "e.g. Azizbek Karimov",

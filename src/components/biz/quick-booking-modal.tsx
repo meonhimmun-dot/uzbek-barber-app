@@ -23,6 +23,7 @@ import {
 import { formatTashkentDate } from "@/lib/uzbekistan/timezone";
 import {
   END_TIME_SLOTS,
+  getTashkentDayOfWeek,
   GRID_END_MINUTES,
   hhmmToMinutes,
   isDoubleBookingError,
@@ -144,6 +145,36 @@ export function QuickBookingModal({
     const dur = totalDurationMinutes > 0 ? totalDurationMinutes : 30;
     return minutesToHHmm(Math.min(24 * 60, startMin + dur));
   }, [startTime, totalDurationMinutes]);
+
+  const selectedBarber = useMemo(
+    () => barbers.find((b) => b.id === barberId) ?? null,
+    [barbers, barberId]
+  );
+
+  const selectedDayOfWeek = useMemo(
+    () => getTashkentDayOfWeek(selectedDate),
+    [selectedDate]
+  );
+
+  const isSelectedBarberOff = useMemo(() => {
+    if (!selectedBarber || !Array.isArray(selectedBarber.days_off)) return false;
+    return selectedBarber.days_off.includes(selectedDayOfWeek);
+  }, [selectedBarber, selectedDayOfWeek]);
+
+  const barberBreakRange = useMemo(() => {
+    if (!selectedBarber?.break_start || !selectedBarber?.break_end) return null;
+    const start = hhmmToMinutes(selectedBarber.break_start);
+    const end = hhmmToMinutes(selectedBarber.break_end);
+    return end > start ? { start, end } : null;
+  }, [selectedBarber]);
+
+  const isSelectedSlotInBreak = useMemo(() => {
+    if (!barberBreakRange || activeTab !== "customer") return false;
+    const slotStart = hhmmToMinutes(startTime);
+    const dur = totalDurationMinutes > 0 ? totalDurationMinutes : 30;
+    const slotEnd = slotStart + dur;
+    return slotStart < barberBreakRange.end && slotEnd > barberBreakRange.start;
+  }, [barberBreakRange, activeTab, startTime, totalDurationMinutes]);
 
   const validBlockEndSlots = useMemo(() => {
     const startMin = hhmmToMinutes(startTime);
@@ -419,6 +450,18 @@ export function QuickBookingModal({
               </div>
             )}
 
+            {activeTab === "customer" &&
+              (isSelectedBarberOff || isSelectedSlotInBreak) && (
+                <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-200">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+                  <span>
+                    {isSelectedBarberOff
+                      ? t.biz.calendarPage.barberOffWarning
+                      : t.biz.calendarPage.barberBreakWarning}
+                  </span>
+                </div>
+              )}
+
             {/* Shared Barber & Start Time Row */}
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
@@ -453,15 +496,26 @@ export function QuickBookingModal({
                   onChange={(e) => setStartTime(e.target.value)}
                   className="flex h-10 w-full rounded-lg border border-input bg-secondary/40 px-3 py-2 text-sm tabular-nums text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-ring/40"
                 >
-                  {TIME_SLOTS.map((slot) => (
-                    <option
-                      key={slot.label}
-                      value={slot.label}
-                      className="bg-card text-foreground"
-                    >
-                      {slot.label}
-                    </option>
-                  ))}
+                  {TIME_SLOTS.map((slot) => {
+                    const isBreakSlot =
+                      activeTab === "customer" &&
+                      barberBreakRange !== null &&
+                      slot.minutes < barberBreakRange.end &&
+                      slot.minutes + 30 > barberBreakRange.start;
+                    return (
+                      <option
+                        key={slot.label}
+                        value={slot.label}
+                        disabled={isBreakSlot}
+                        className="bg-card text-foreground"
+                      >
+                        {slot.label}
+                        {isBreakSlot
+                          ? ` (${t.biz.barbersPage.breakBadgePrefix.replace(/:$/, "")})`
+                          : ""}
+                      </option>
+                    );
+                  })}
                 </select>
               </div>
             </div>
