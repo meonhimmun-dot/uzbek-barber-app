@@ -21,6 +21,8 @@ import { useI18n } from "@/lib/i18n/provider";
 import { getLocalizedValue } from "@/lib/i18n/helpers";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { sendTelegramNotification } from "@/lib/notifications/telegram";
+import { checkPhoneBookingEligibility } from "@/lib/reputation/strikes-client";
+import type { BookingEligibilityResult } from "@/lib/reputation/strikes-server";
 import { formatUZS } from "@/lib/uzbekistan/currency";
 import {
   extractUzLocalDigits,
@@ -151,6 +153,9 @@ export function BookingWizard({
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [eligibility, setEligibility] =
+    useState<BookingEligibilityResult | null>(null);
+  const [checkingEligibility, setCheckingEligibility] = useState(false);
   const [confirmedInfo, setConfirmedInfo] = useState<{
     barberName: string;
     dateStr: string;
@@ -242,6 +247,26 @@ export function BookingWizard({
       void fetchDayBookings();
     }
   }, [step, fetchDayBookings]);
+
+  // Check 3-strike reputation eligibility on Step 4 whenever a valid phone is entered
+  useEffect(() => {
+    if (step !== 4 || !isValidInternationalPhone(customerPhone)) {
+      setEligibility(null);
+      return;
+    }
+
+    let cancelled = false;
+    setCheckingEligibility(true);
+    void checkPhoneBookingEligibility(customerPhone).then((res) => {
+      if (!cancelled) {
+        setEligibility(res);
+        setCheckingEligibility(false);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [step, customerPhone]);
 
   const selectedDayOfWeek = useMemo(
     () => getTashkentDayOfWeek(selectedDate),
@@ -439,6 +464,29 @@ export function BookingWizard({
 
     setSubmitting(true);
     try {
+      // Enforce 3-strike reputation rules before inserting booking
+      const latestEligibility = await checkPhoneBookingEligibility(normalizedPhone);
+      if (latestEligibility) {
+        setEligibility(latestEligibility);
+        if (!latestEligibility.allowed) {
+          if (latestEligibility.reason === "blocked") {
+            const untilLabel = latestEligibility.reputation.blocked_until
+              ? formatTashkentDate(
+                  latestEligibility.reputation.blocked_until,
+                  "d MMM yyyy",
+                  locale
+                )
+              : "";
+            setError(
+              `${t.reputation.blockedDescPrefix}${untilLabel ? ` ${untilLabel}` : ""}`
+            );
+          } else {
+            setError(t.reputation.maxOneActiveError);
+          }
+          return;
+        }
+      }
+
       const supabase = createClient();
       const {
         data: { user: authUser },
@@ -547,6 +595,8 @@ export function BookingWizard({
 
       void sendTelegramNotification({
         event: "booking_created",
+        bookingId: createdBooking?.id as string | undefined,
+        strikeCount: latestEligibility?.reputation.strike_count ?? 0,
         shopId: shop.id,
         shopName: shop.name,
         telegramChatId: shop.telegram_chat_id,
@@ -1092,6 +1142,36 @@ export function BookingWizard({
               </div>
             </div>
 
+            {eligibility && !eligibility.allowed && eligibility.reason === "blocked" && (
+              <div className="flex items-start gap-2.5 rounded-xl border border-destructive/50 bg-destructive/10 p-3 text-xs text-destructive">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <div>
+                  <p className="font-semibold">{t.reputation.blockedTitle}</p>
+                  <p className="mt-0.5 leading-relaxed">
+                    {t.reputation.blockedDescPrefix}{" "}
+                    {eligibility.reputation.blocked_until
+                      ? formatTashkentDate(
+                          eligibility.reputation.blocked_until,
+                          "d MMM yyyy",
+                          locale
+                        )
+                      : ""}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {eligibility && eligibility.reputation.strike_count === 2 && (
+              <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/45 bg-amber-500/12 p-3 text-xs text-amber-900 dark:text-amber-200">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-300" />
+                <p className="leading-relaxed">
+                  {eligibility.reason === "max_one_active"
+                    ? t.reputation.maxOneActiveError
+                    : t.reputation.twoStrikeWarning}
+                </p>
+              </div>
+            )}
+
             <p className="text-[11px] leading-relaxed text-muted-foreground">
               {t.legal.bookingConsentPrefix}{" "}
               <Link
@@ -1115,7 +1195,15 @@ export function BookingWizard({
                 <ChevronLeft className="h-4 w-4" />
                 {t.shopProfile.prevStep}
               </Button>
-              <Button type="submit" className="flex-1" disabled={submitting}>
+              <Button
+                type="submit"
+                className="flex-1"
+                disabled={
+                  submitting ||
+                  checkingEligibility ||
+                  Boolean(eligibility && !eligibility.allowed)
+                }
+              >
                 {submitting ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />

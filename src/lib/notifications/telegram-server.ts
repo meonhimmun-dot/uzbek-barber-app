@@ -17,6 +17,8 @@ export type TelegramNotifyEvent =
 
 export interface TelegramNotifyPayload {
   event: TelegramNotifyEvent;
+  bookingId?: string;
+  strikeCount?: number | null;
   shopId?: string;
   shopName?: string;
   city?: string;
@@ -104,6 +106,9 @@ export async function dispatchTelegramNotification(
 
   let targetChatId: string | null = null;
   let messageText = "";
+  let replyMarkup:
+    | { inline_keyboard: Array<Array<{ text: string; callback_data: string }>> }
+    | undefined;
 
   if (event === "new_shop") {
     targetChatId = process.env.ADMIN_TELEGRAM_CHAT_ID?.trim() || null;
@@ -194,8 +199,18 @@ export async function dispatchTelegramNotification(
         ? formatUZS(body.totalPriceUzs)
         : "—";
 
+    const strikeWarning =
+      !isCancelled &&
+      typeof body.strikeCount === "number" &&
+      body.strikeCount > 0
+        ? body.strikeCount === 1
+          ? "⚠️ <b>Warning: 1 No-Show</b>"
+          : `🚨 <b>Warning: ${body.strikeCount} No-Shows</b>`
+        : null;
+
     messageText = [
       header,
+      strikeWarning,
       "",
       body.shopName ? `🏪 <b>Shop:</b> ${escapeHtml(body.shopName)}` : null,
       `👤 <b>Customer:</b> ${escapeHtml(body.customerName || "Client")}`,
@@ -208,6 +223,19 @@ export async function dispatchTelegramNotification(
     ]
       .filter((line): line is string => line !== null)
       .join("\n");
+
+    if (!isCancelled && body.bookingId) {
+      replyMarkup = {
+        inline_keyboard: [
+          [
+            {
+              text: "❌ No-Show",
+              callback_data: `noshow:${body.bookingId}`,
+            },
+          ],
+        ],
+      };
+    }
   } else if (event === "subscription_expiring_soon") {
     targetChatId = await resolveShopTelegramChatId(
       body.shopId,
@@ -310,6 +338,7 @@ export async function dispatchTelegramNotification(
         text: messageText,
         parse_mode: "HTML",
         disable_web_page_preview: true,
+        ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
       }),
     }
   );

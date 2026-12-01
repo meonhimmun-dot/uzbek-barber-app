@@ -15,6 +15,8 @@ import {
   Copy,
   Check,
   ExternalLink,
+  CheckCircle2,
+  UserX,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useI18n } from "@/lib/i18n/provider";
@@ -24,9 +26,22 @@ import {
   formatTashkentDate,
   formatTashkentTime,
 } from "@/lib/uzbekistan/timezone";
-import { formatUzPhone } from "@/lib/uzbekistan/phone";
+import {
+  formatUzPhone,
+  normalizeInternationalPhone,
+} from "@/lib/uzbekistan/phone";
 import { useOwnerShop } from "@/lib/biz/use-owner-shop";
-import type { Barber, BookingRecord, Service } from "@/types/database";
+import {
+  fetchPhonesReputation,
+  reportPhoneCompleted,
+  reportPhoneStrike,
+} from "@/lib/reputation/strikes-client";
+import type {
+  Barber,
+  BookingRecord,
+  Service,
+  VerifiedPhoneReputation,
+} from "@/types/database";
 import {
   BizAuthRequiredCard,
   BizCreateShopFirstCard,
@@ -66,6 +81,12 @@ export default function BizDashboardPage() {
   });
   const [loadingStats, setLoadingStats] = useState(true);
   const [copiedBioLink, setCopiedBioLink] = useState(false);
+  const [reputationsMap, setReputationsMap] = useState<
+    Record<string, VerifiedPhoneReputation>
+  >({});
+  const [updatingBookingId, setUpdatingBookingId] = useState<string | null>(
+    null
+  );
 
   useEffect(() => {
     if (shopLoading) return;
@@ -143,18 +164,27 @@ export default function BizDashboardPage() {
 
         const upcomingBookings = bookingsList
           .filter((b) => {
-            if (b.status === "cancelled") return false;
+            if (b.status === "cancelled" || b.status === "blocked") return false;
             const ts = b.starts_at ?? b.start_time;
             if (!ts) return false;
             const ms = new Date(ts).getTime();
-            return Number.isFinite(ms) && ms >= nowMs - 60 * 60 * 1000;
+            return Number.isFinite(ms) && ms >= nowMs - 24 * 60 * 60 * 1000;
           })
           .sort((a, b) => {
             const ta = new Date(a.starts_at ?? a.start_time ?? 0).getTime();
             const tb = new Date(b.starts_at ?? b.start_time ?? 0).getTime();
             return ta - tb;
           })
-          .slice(0, 6);
+          .slice(0, 12);
+
+        const phonesToCheck = upcomingBookings
+          .map((b) => b.customer_phone)
+          .filter((p): p is string => Boolean(p));
+
+        if (phonesToCheck.length > 0) {
+          const reps = await fetchPhonesReputation(phonesToCheck);
+          if (!cancelled) setReputationsMap(reps);
+        }
 
         setMetrics({
           activeBarbers,
@@ -226,6 +256,46 @@ export default function BizDashboardPage() {
     process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://bronim.vercel.app"
   ).replace(/\/+$/, "");
   const directBookingUrl = `${baseUrl}/b/${shop.slug}`;
+
+  async function handleQuickBookingStatus(
+    apt: BookingRecord,
+    nextStatus: "completed" | "no_show"
+  ) {
+    if (updatingBookingId) return;
+    setUpdatingBookingId(apt.id);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase
+        .from("bookings")
+        .update({ status: nextStatus })
+        .eq("id", apt.id);
+
+      if (error) return;
+
+      if (apt.customer_phone) {
+        const updatedRep =
+          nextStatus === "no_show"
+            ? await reportPhoneStrike(apt.customer_phone)
+            : await reportPhoneCompleted(apt.customer_phone);
+
+        if (updatedRep) {
+          setReputationsMap((prev) => ({
+            ...prev,
+            [updatedRep.phone]: updatedRep,
+          }));
+        }
+      }
+
+      setMetrics((prev) => ({
+        ...prev,
+        upcomingBookings: prev.upcomingBookings.map((b) =>
+          b.id === apt.id ? { ...b, status: nextStatus } : b
+        ),
+      }));
+    } finally {
+      setUpdatingBookingId(null);
+    }
+  }
 
   async function handleCopyBioLink() {
     try {
@@ -396,6 +466,18 @@ export default function BizDashboardPage() {
                 : undefined;
               const priceUzs =
                 apt.total_price_uzs ?? apt.price_uzs ?? service?.price_uzs ?? 0;
+              const normalizedPhone = apt.customer_phone
+                ? normalizeInternationalPhone(apt.customer_phone)
+                : "";
+              const strikeCount = normalizedPhone
+                ? reputationsMap[normalizedPhone]?.strike_count ?? 0
+                : 0;
+              const hasPassed =
+                Boolean(startIso) &&
+                new Date(startIso!).getTime() <= Date.now();
+              const canMarkOutcome =
+                hasPassed &&
+                (apt.status === "confirmed" || apt.status === "pending");
 
               return (
                 <div
@@ -410,9 +492,24 @@ export default function BizDashboardPage() {
                       </span>
                     </div>
                     <div>
-                      <p className="font-semibold text-foreground">
-                        {apt.customer_name || "Client"}
-                      </p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="font-semibold text-foreground">
+                          {apt.customer_name || "Client"}
+                        </p>
+                        {strikeCount > 0 && (
+                          <span
+                            className={
+                              strikeCount === 1
+                                ? "inline-flex items-center rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:text-amber-300"
+                                : "inline-flex items-center rounded-full border border-rose-500/45 bg-rose-500/15 px-2 py-0.5 text-[11px] font-semibold text-rose-800 dark:text-rose-300"
+                            }
+                          >
+                            {strikeCount === 1
+                              ? t.reputation.oneNoShowBadge
+                              : `🚨 ${strikeCount} ${t.reputation.multiNoShowSuffix}`}
+                          </span>
+                        )}
+                      </div>
                       <p className="text-xs text-muted-foreground">
                         {service
                           ? getLocalizedValue(
@@ -428,12 +525,44 @@ export default function BizDashboardPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between gap-3 sm:justify-end">
+                  <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
                     {priceUzs > 0 && (
                       <span className="text-sm font-semibold text-primary">
                         {formatUZS(priceUzs)}
                       </span>
                     )}
+
+                    {canMarkOutcome && (
+                      <div className="flex items-center gap-1.5">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={updatingBookingId === apt.id}
+                          onClick={() =>
+                            void handleQuickBookingStatus(apt, "completed")
+                          }
+                          className="h-7 gap-1 px-2 text-xs border-emerald-500/40 text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-300"
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          {t.reputation.markComplete}
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={updatingBookingId === apt.id}
+                          onClick={() =>
+                            void handleQuickBookingStatus(apt, "no_show")
+                          }
+                          className="h-7 gap-1 px-2 text-xs border-rose-500/40 text-rose-700 hover:bg-rose-500/15 dark:text-rose-300"
+                        >
+                          <UserX className="h-3.5 w-3.5" />
+                          {t.reputation.markNoShow}
+                        </Button>
+                      </div>
+                    )}
+
                     <Badge
                       variant={
                         apt.status === "confirmed" ? "default" : "outline"
@@ -443,7 +572,9 @@ export default function BizDashboardPage() {
                         ? t.biz.statusConfirmed
                         : apt.status === "completed"
                           ? t.biz.statusCompleted
-                          : t.biz.statusPending}
+                          : apt.status === "no_show"
+                            ? t.biz.statusNoShow
+                            : t.biz.statusPending}
                     </Badge>
                   </div>
                 </div>

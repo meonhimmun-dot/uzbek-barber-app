@@ -502,6 +502,17 @@ export interface Dictionary {
       };
     };
   };
+  reputation: {
+    markNoShow: string;
+    markComplete: string;
+    oneNoShowBadge: string;
+    multiNoShowSuffix: string;
+    blockedTitle: string;
+    blockedDescPrefix: string;
+    twoStrikeWarning: string;
+    maxOneActiveError: string;
+    lateCancelWarning: string;
+  };
 }
 
 export const dictionaries: Record<Locale, Dictionary> = {
@@ -1065,6 +1076,21 @@ export const dictionaries: Record<Locale, Dictionary> = {
         },
       },
     },
+    reputation: {
+      markNoShow: "Kelmadi",
+      markComplete: "Yakunlash",
+      oneNoShowBadge: "⚠️ 1 marta kelmagan",
+      multiNoShowSuffix: "marta kelmagan",
+      blockedTitle: "Onlayn bron qilish vaqtincha cheklangan",
+      blockedDescPrefix:
+        "Bir necha marta kelmaslik yoki kech bekor qilish sababli ushbu raqam vaqtincha bloklangan. Cheklov tugash sanasi:",
+      twoStrikeWarning:
+        "Diqqat: ushbu raqamda 2 ta ogohlantirish (kelmaslik) bor. Bir vaqtning o'zida faqat 1 ta faol bron qilish mumkin; 3-ogohlantirish 30 kunlik blokirovka keltirib chiqaradi.",
+      maxOneActiveError:
+        "2 ta ogohlantirish sababli bir vaqtda faqat 1 ta faol bron qilishingiz mumkin. Avval mavjud broningizni yakunlang yoki bekor qiling.",
+      lateCancelWarning:
+        "Diqqat: uchrashuvga 2 soatdan kam vaqt qoldi. Kech bekor qilish hisobingizga +1 ogohlantirish qo'shadi.",
+    },
   },
   ru: {
     brand: {
@@ -1626,6 +1652,21 @@ export const dictionaries: Record<Locale, Dictionary> = {
         },
       },
     },
+    reputation: {
+      markNoShow: "Неявка",
+      markComplete: "Завершить",
+      oneNoShowBadge: "⚠️ 1 неявка",
+      multiNoShowSuffix: "неявки",
+      blockedTitle: "Онлайн-запись временно ограничена",
+      blockedDescPrefix:
+        "Из-за неоднократных неявок или поздних отмен этот номер временно ограничен. Ограничение действует до:",
+      twoStrikeWarning:
+        "Внимание: у этого номера уже 2 предупреждения (неявки). Доступна максимум 1 активная запись одновременно; 3-е нарушение приведёт к блокировке на 30 дней.",
+      maxOneActiveError:
+        "Из-за 2 предупреждений вы можете иметь только 1 активную запись одновременно. Завершите или отмените текущую запись.",
+      lateCancelWarning:
+        "Внимание: до визита осталось менее 2 часов. Поздняя отмена добавит +1 предупреждение к вашему номеру.",
+    },
   },
   en: {
     brand: {
@@ -2186,6 +2227,21 @@ export const dictionaries: Record<Locale, Dictionary> = {
           ],
         },
       },
+    },
+    reputation: {
+      markNoShow: "Mark No-Show",
+      markComplete: "Complete",
+      oneNoShowBadge: "⚠️ 1 No-Show",
+      multiNoShowSuffix: "No-Shows",
+      blockedTitle: "Online booking temporarily restricted",
+      blockedDescPrefix:
+        "Due to repeated missed appointments or late cancellations, online booking for this phone number is temporarily restricted until:",
+      twoStrikeWarning:
+        "Heads up: this phone number has 2 strikes. You are limited to 1 active booking at a time, and a 3rd strike will trigger a 30-day restriction.",
+      maxOneActiveError:
+        "Because this number has 2 strikes, only 1 active booking is allowed at a time. Please complete or cancel your existing appointment first.",
+      lateCancelWarning:
+        "Note: this appointment starts in less than 2 hours. Cancelling late will add 1 strike to your phone number.",
     },
   },
 };

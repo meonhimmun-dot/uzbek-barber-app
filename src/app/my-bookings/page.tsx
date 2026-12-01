@@ -23,6 +23,7 @@ import { useI18n } from "@/lib/i18n/provider";
 import { getLocalizedValue } from "@/lib/i18n/helpers";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { sendTelegramNotification } from "@/lib/notifications/telegram";
+import { reportPhoneStrike } from "@/lib/reputation/strikes-client";
 import { formatUZS } from "@/lib/uzbekistan/currency";
 import {
   formatInternationalPhone,
@@ -289,6 +290,15 @@ export default function MyBookingsPage() {
 
       const cancelledBooking = bookings.find((b) => b.id === bookingId);
       if (cancelledBooking) {
+        // Late cancellation (< 2 hours before start_time) counts as 1 strike
+        const startIso = getBookingStartIso(cancelledBooking);
+        if (startIso && cancelledBooking.customer_phone) {
+          const msUntilStart = new Date(startIso).getTime() - Date.now();
+          if (msUntilStart < 2 * 60 * 60 * 1000) {
+            void reportPhoneStrike(cancelledBooking.customer_phone);
+          }
+        }
+
         const shop = shopsMap[cancelledBooking.barbershop_id];
         const barber = cancelledBooking.barber_id
           ? barbersMap[cancelledBooking.barber_id]
@@ -732,9 +742,18 @@ export default function MyBookingsPage() {
                         {/* Inline Cancel Confirmation */}
                         {canCancel && isConfirmingThis && (
                           <div className="flex flex-col justify-between gap-3 rounded-xl border border-destructive/40 bg-destructive/10 p-3 sm:flex-row sm:items-center">
-                            <p className="text-xs font-medium text-destructive">
-                              {t.myBookingsPage.confirmCancelPrompt}
-                            </p>
+                            <div className="space-y-1">
+                              <p className="text-xs font-medium text-destructive">
+                                {t.myBookingsPage.confirmCancelPrompt}
+                              </p>
+                              {startIso &&
+                                new Date(startIso).getTime() - Date.now() <
+                                  2 * 60 * 60 * 1000 && (
+                                  <p className="text-[11px] font-medium text-amber-800 dark:text-amber-300">
+                                    {t.reputation.lateCancelWarning}
+                                  </p>
+                                )}
+                            </div>
                             <div className="flex items-center gap-2">
                               <Button
                                 type="button"

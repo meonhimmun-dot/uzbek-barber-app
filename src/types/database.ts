@@ -132,6 +132,14 @@ export interface BookingServiceRecord {
   service?: Service | null;
 }
 
+export interface VerifiedPhoneReputation {
+  phone: string;
+  strike_count: number;
+  completed_count: number;
+  is_blocked: boolean;
+  blocked_until: string | null;
+}
+
 export interface BookingRecord {
   id: string;
   barbershop_id: string;

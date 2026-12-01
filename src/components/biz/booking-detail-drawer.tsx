@@ -30,6 +30,10 @@ import {
   getBookingStartIso,
   resolveBookingServices,
 } from "@/lib/biz/calendar-utils";
+import {
+  reportPhoneCompleted,
+  reportPhoneStrike,
+} from "@/lib/reputation/strikes-client";
 import type {
   Barber,
   BookingRecord,
@@ -133,6 +137,17 @@ export function BookingDetailDrawer({
       if (error) {
         onError(error.message || t.biz.calendarPage.updateError);
         return;
+      }
+
+      if (booking.customer_phone) {
+        if (nextStatus === "no_show" && booking.status !== "no_show") {
+          void reportPhoneStrike(booking.customer_phone);
+        } else if (
+          nextStatus === "completed" &&
+          booking.status !== "completed"
+        ) {
+          void reportPhoneCompleted(booking.customer_phone);
+        }
       }
 
       onStatusUpdated(
