@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   CheckCircle2,
   Lock,
-  Mail,
   Scale,
   Send,
   ShieldCheck,
@@ -28,10 +27,8 @@ export default function PrivacyPolicyPage() {
   const { t } = useI18n();
 
   const adminTelegramHandle = (
-    process.env.NEXT_PUBLIC_ADMIN_TELEGRAM_USERNAME?.trim() || "bronim_admin"
+    process.env.NEXT_PUBLIC_ADMIN_TELEGRAM_USERNAME?.trim() || "appservices86"
   ).replace(/^@/, "");
-  const contactEmail =
-    process.env.NEXT_PUBLIC_ADMIN_EMAIL?.trim() || "support@bronim.uz";
 
   const sections = [
     {
@@ -98,18 +95,13 @@ export default function PrivacyPolicyPage() {
           {sections.map(({ key, icon: Icon, data }) => (
             <Card key={key} className="border-border/80 bg-card/95 shadow-sm">
               <CardHeader className="space-y-2 pb-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/25">
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <CardTitle className="text-lg leading-snug sm:text-xl">
-                      {data.title}
-                    </CardTitle>
-                  </div>
-                  <Badge variant="secondary" className="text-[11px]">
-                    {data.badge}
-                  </Badge>
+                <div className="flex items-center gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/25">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <CardTitle className="text-lg leading-snug sm:text-xl">
+                    {data.title}
+                  </CardTitle>
                 </div>
                 <CardDescription className="text-sm leading-relaxed">
                   {data.summary}
@@ -130,8 +122,12 @@ export default function PrivacyPolicyPage() {
                 </ul>
 
                 {key === "security" && (
-                  <div className="mt-4 grid gap-3 border-t border-border/70 pt-4 sm:grid-cols-2">
-                    <Button asChild variant="outline" className="justify-start gap-2.5">
+                  <div className="mt-4 border-t border-border/70 pt-4">
+                    <Button
+                      asChild
+                      variant="outline"
+                      className="w-full justify-start gap-2.5 sm:w-auto"
+                    >
                       <a
                         href={`https://t.me/${adminTelegramHandle}`}
                         target="_blank"
@@ -140,14 +136,6 @@ export default function PrivacyPolicyPage() {
                         <Send className="h-4 w-4 text-primary" />
                         <span>
                           {t.legal.contactTelegramLabel}: @{adminTelegramHandle}
-                        </span>
-                      </a>
-                    </Button>
-                    <Button asChild variant="outline" className="justify-start gap-2.5">
-                      <a href={`mailto:${contactEmail}`}>
-                        <Mail className="h-4 w-4 text-primary" />
-                        <span>
-                          {t.legal.contactEmailLabel}: {contactEmail}
                         </span>
                       </a>
                     </Button>

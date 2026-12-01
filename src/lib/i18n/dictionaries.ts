@@ -479,29 +479,24 @@ export interface Dictionary {
     lastUpdatedDate: string;
     backHome: string;
     contactTelegramLabel: string;
-    contactEmailLabel: string;
     sections: {
       customer: {
         title: string;
-        badge: string;
         summary: string;
         bullets: string[];
       };
       partner: {
         title: string;
-        badge: string;
         summary: string;
         bullets: string[];
       };
       platform: {
         title: string;
-        badge: string;
         summary: string;
         bullets: string[];
       };
       security: {
         title: string;
-        badge: string;
         summary: string;
         bullets: string[];
       };
@@ -1028,11 +1023,9 @@ export const dictionaries: Record<Locale, Dictionary> = {
       lastUpdatedDate: "2026-yil 2-dekabr",
       backHome: "Asosiy sahifaga qaytish",
       contactTelegramLabel: "Telegram qo'llab-quvvatlash",
-      contactEmailLabel: "Elektron pochta",
       sections: {
         customer: {
           title: "1. Mijozlar maxfiyligi va ma'lumotlarni himoya qilish",
-          badge: "Mijozlar himoyasi",
           summary:
             "Biz faqat navbat band qilish va tashrifni tasdiqlash uchun zarur bo'lgan minimal ma'lumotlarni yig'amiz.",
           bullets: [
@@ -1043,7 +1036,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
         },
         partner: {
           title: "2. Barbershop hamkorlari huquqlari va ma'lumotlar egaligi",
-          badge: "Barbershoplar himoyasi",
           summary:
             "Hamkor barbershoplar o'z biznes ma'lumotlari ustidan to'liq nazorat va mulkchilik huquqini saqlab qoladi.",
           bullets: [
@@ -1054,7 +1046,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
         },
         platform: {
           title: "3. Platformaning roli va javobgarlikni cheklash",
-          badge: "BRONIM himoyasi",
           summary:
             "BRONIM mustaqil onlayn jadval dasturi va katalog vositachisi sifatida faoliyat yuritadi.",
           bullets: [
@@ -1065,12 +1056,11 @@ export const dictionaries: Record<Locale, Dictionary> = {
         },
         security: {
           title: "4. Xavfsizlik choralari va aloqa ma'lumotlari",
-          badge: "Xavfsizlik va aloqa",
           summary:
             "Ma'lumotlaringiz zamonaviy shifrlash va qat'iy kirish nazorati ostida himoyalanadi.",
           bullets: [
             "Barcha ulanishlar shifrlangan HTTPS protokoli orqali amalga oshiriladi, ma'lumotlar bazasida esa qator darajasidagi xavfsizlik (RLS) siyosatlari qo'llaniladi.",
-            "Maxfiylik bo'yicha savollar, shikoyatlar yoki shaxsiy ma'lumotlarni o'chirish so'rovlari uchun quyidagi aloqa kanallari orqali murojaat qilishingiz mumkin.",
+            "Maxfiylik bo'yicha savollar, hamkorlik murojaatlari yoki shaxsiy ma'lumotlarni o'chirish so'rovlari uchun quyidagi Telegram orqali bog'laning.",
           ],
         },
       },
@@ -1594,11 +1584,9 @@ export const dictionaries: Record<Locale, Dictionary> = {
       lastUpdatedDate: "2 декабря 2026 г.",
       backHome: "Вернуться на главную",
       contactTelegramLabel: "Поддержка в Telegram",
-      contactEmailLabel: "Электронная почта",
       sections: {
         customer: {
           title: "1. Конфиденциальность и защита данных клиентов",
-          badge: "Защита клиентов",
           summary:
             "Мы собираем только минимальные данные, необходимые для бронирования кресла и подтверждения визита.",
           bullets: [
@@ -1609,7 +1597,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
         },
         partner: {
           title: "2. Права барбершопов-партнёров и владение данными",
-          badge: "Защита барбершопов",
           summary:
             "Барбершопы сохраняют полное право собственности на свои профили, графики и базу записей.",
           bullets: [
@@ -1620,7 +1607,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
         },
         platform: {
           title: "3. Роль платформы и ограничение ответственности",
-          badge: "Защита BRONIM",
           summary:
             "BRONIM выступает исключительно как независимый поставщик программного обеспечения для онлайн-записи.",
           bullets: [
@@ -1631,12 +1617,11 @@ export const dictionaries: Record<Locale, Dictionary> = {
         },
         security: {
           title: "4. Меры безопасности и контакты",
-          badge: "Безопасность и связь",
           summary:
             "Мы защищаем данные с помощью шифрования и строгого контроля доступа к базе данных.",
           bullets: [
             "Все соединения защищены шифрованием HTTPS, а в базе данных применяются политики безопасности на уровне строк (RLS).",
-            "По любым вопросам конфиденциальности или для запроса на удаление персональных данных свяжитесь с нами по контактам ниже.",
+            "По вопросам конфиденциальности, сотрудничества или для запроса на удаление персональных данных свяжитесь с нами в Telegram ниже.",
           ],
         },
       },
@@ -2160,11 +2145,9 @@ export const dictionaries: Record<Locale, Dictionary> = {
       lastUpdatedDate: "December 2, 2026",
       backHome: "Back to marketplace",
       contactTelegramLabel: "Telegram Support",
-      contactEmailLabel: "Email Support",
       sections: {
         customer: {
           title: "1. Customer Privacy & Data Protection",
-          badge: "Protecting Clients",
           summary:
             "We collect only the essential details needed to reserve your chair and manage your appointment.",
           bullets: [
@@ -2175,7 +2158,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
         },
         partner: {
           title: "2. Barbershop Partner Rights & Data Ownership",
-          badge: "Protecting Shops",
           summary:
             "Partner barbershops retain full ownership and control over their business records on BRONIM.",
           bullets: [
@@ -2186,7 +2168,6 @@ export const dictionaries: Record<Locale, Dictionary> = {
         },
         platform: {
           title: "3. Platform Role & Limitation of Liability",
-          badge: "Protecting BRONIM",
           summary:
             "BRONIM operates strictly as an independent online scheduling software provider and marketplace intermediary.",
           bullets: [
@@ -2197,12 +2178,11 @@ export const dictionaries: Record<Locale, Dictionary> = {
         },
         security: {
           title: "4. Security Measures & Contact Information",
-          badge: "Security & Contact",
           summary:
             "Your data is safeguarded with encrypted transport and strict database access policies.",
           bullets: [
             "All traffic is protected via encrypted HTTPS connections, backed by row-level database security (RLS) access controls.",
-            "For privacy inquiries, partner questions, or personal data removal requests, please reach out via Telegram or email below.",
+            "For privacy inquiries, partner questions, or personal data removal requests, please reach out via Telegram below.",
           ],
         },
       },
