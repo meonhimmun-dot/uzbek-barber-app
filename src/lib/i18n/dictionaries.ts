@@ -123,7 +123,13 @@ export interface Dictionary {
       genericError: string;
     };
     cities: Record<
-      "Tashkent" | "Samarkand" | "Bukhara" | "Namangan" | "Andijan" | "Fergana",
+      | "Tashkent"
+      | "Tashkent Region"
+      | "Samarkand"
+      | "Bukhara"
+      | "Namangan"
+      | "Andijan"
+      | "Fergana",
       string
     >;
     settingsPage: {
@@ -590,6 +596,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       },
       cities: {
         Tashkent: "Toshkent",
+        "Tashkent Region": "Toshkent viloyati",
         Samarkand: "Samarqand",
         Bukhara: "Buxoro",
         Namangan: "Namangan",
@@ -1086,6 +1093,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       },
       cities: {
         Tashkent: "Ташкент",
+        "Tashkent Region": "Ташкентская область",
         Samarkand: "Самарканд",
         Bukhara: "Бухара",
         Namangan: "Наманган",
@@ -1582,6 +1590,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       },
       cities: {
         Tashkent: "Tashkent",
+        "Tashkent Region": "Tashkent Region",
         Samarkand: "Samarkand",
         Bukhara: "Bukhara",
         Namangan: "Namangan",

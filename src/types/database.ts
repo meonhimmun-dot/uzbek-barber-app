@@ -14,6 +14,7 @@ export interface Profile {
 
 export type UzbekistanCity =
   | "Tashkent"
+  | "Tashkent Region"
   | "Samarkand"
   | "Bukhara"
   | "Namangan"
@@ -22,6 +23,7 @@ export type UzbekistanCity =
 
 export const UZBEKISTAN_CITIES: UzbekistanCity[] = [
   "Tashkent",
+  "Tashkent Region",
   "Samarkand",
   "Bukhara",
   "Namangan",
