@@ -119,7 +119,7 @@ export default function BizServicesPage() {
       return;
     }
 
-    if (parsedPrice <= 0) {
+    if (parsedPrice < 1000) {
       setModalError(t.biz.servicesPage.priceInvalid);
       return;
     }
@@ -443,7 +443,7 @@ export default function BizServicesPage() {
                     id="service-price"
                     type="number"
                     min={1000}
-                    step={5000}
+                    step={1000}
                     required
                     value={priceInput}
                     onChange={(e) => setPriceInput(e.target.value)}
