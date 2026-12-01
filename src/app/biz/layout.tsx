@@ -22,6 +22,7 @@ import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { isAdminEmail } from "@/lib/auth/admin";
 import { useOwnerShop } from "@/lib/biz/use-owner-shop";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { AuthUserMenu } from "@/components/auth-user-menu";
 import { cn } from "@/lib/utils";
 
@@ -139,6 +140,7 @@ export default function BizLayout({ children }: { children: React.ReactNode }) {
                 <span>Admin</span>
               </Link>
             )}
+            <ThemeToggle />
             <LanguageSwitcher />
             <AuthUserMenu variant="biz" />
           </div>
@@ -149,14 +151,14 @@ export default function BizLayout({ children }: { children: React.ReactNode }) {
           {shop && verificationStatus === "pending" && (
             <div className="mx-auto mb-6 max-w-5xl rounded-2xl border border-amber-500/45 bg-amber-500/12 p-4 shadow-sm">
               <div className="flex items-start gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-300">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-300">
                   <Clock className="h-5 w-5" />
                 </div>
                 <div className="space-y-1">
-                  <p className="text-sm font-semibold text-amber-200">
+                  <p className="text-sm font-semibold text-amber-900 dark:text-amber-200">
                     {t.biz.settingsPage.pendingBannerTitle}
                   </p>
-                  <p className="text-xs leading-relaxed text-amber-100/85 sm:text-sm">
+                  <p className="text-xs leading-relaxed text-amber-800 dark:text-amber-100/85 sm:text-sm">
                     {t.biz.settingsPage.pendingBannerDesc}
                   </p>
                 </div>

@@ -51,15 +51,15 @@ interface BookingDetailDrawerProps {
 function getStatusBadgeStyle(status: string): string {
   switch (status) {
     case "confirmed":
-      return "border-emerald-500/40 bg-emerald-500/15 text-emerald-300";
+      return "border-emerald-500/40 bg-emerald-500/15 text-emerald-800 dark:text-emerald-300";
     case "pending":
-      return "border-amber-500/40 bg-amber-500/15 text-amber-300";
+      return "border-amber-500/40 bg-amber-500/15 text-amber-800 dark:text-amber-300";
     case "completed":
-      return "border-slate-400/40 bg-slate-500/20 text-slate-200";
+      return "border-slate-400/40 bg-slate-500/15 text-slate-700 dark:bg-slate-500/20 dark:text-slate-200";
     case "blocked":
-      return "border-zinc-500/40 bg-zinc-500/25 text-zinc-200";
+      return "border-zinc-500/40 bg-zinc-500/20 text-zinc-800 dark:bg-zinc-500/25 dark:text-zinc-200";
     case "no_show":
-      return "border-rose-500/40 bg-rose-500/15 text-rose-300";
+      return "border-rose-500/40 bg-rose-500/15 text-rose-800 dark:text-rose-300";
     case "cancelled":
       return "border-border bg-secondary text-muted-foreground";
     default:

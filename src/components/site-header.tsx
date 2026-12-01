@@ -6,6 +6,7 @@ import { useI18n } from "@/lib/i18n/provider";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { isAdminEmail } from "@/lib/auth/admin";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { AuthUserMenu } from "@/components/auth-user-menu";
 
 export function SiteHeader() {
@@ -88,6 +89,7 @@ export function SiteHeader() {
             <CalendarCheck className="h-3.5 w-3.5 text-primary" />
             <span className="hidden xs:inline">{t.nav.myBookings}</span>
           </Link>
+          <ThemeToggle />
           <LanguageSwitcher />
           <AuthUserMenu variant="marketplace" />
         </div>

@@ -50,37 +50,37 @@ function getStatusBlockClasses(status: string): {
     case "confirmed":
       return {
         container:
-          "border-emerald-500/50 bg-emerald-500/18 text-emerald-50 hover:bg-emerald-500/26 hover:border-emerald-400/75",
-        accent: "bg-emerald-400",
-        badge: "bg-emerald-500/25 text-emerald-200",
+          "border-emerald-500/50 bg-emerald-500/15 text-emerald-950 hover:bg-emerald-500/25 hover:border-emerald-500/75 dark:bg-emerald-500/18 dark:text-emerald-50 dark:hover:bg-emerald-500/26 dark:hover:border-emerald-400/75",
+        accent: "bg-emerald-500 dark:bg-emerald-400",
+        badge: "bg-emerald-500/20 text-emerald-800 dark:text-emerald-200",
       };
     case "pending":
       return {
         container:
-          "border-amber-500/50 bg-amber-500/18 text-amber-50 hover:bg-amber-500/26 hover:border-amber-400/75",
-        accent: "bg-amber-400",
-        badge: "bg-amber-500/25 text-amber-200",
+          "border-amber-500/50 bg-amber-500/15 text-amber-950 hover:bg-amber-500/25 hover:border-amber-500/75 dark:bg-amber-500/18 dark:text-amber-50 dark:hover:bg-amber-500/26 dark:hover:border-amber-400/75",
+        accent: "bg-amber-500 dark:bg-amber-400",
+        badge: "bg-amber-500/20 text-amber-800 dark:text-amber-200",
       };
     case "completed":
       return {
         container:
-          "border-slate-400/45 bg-slate-500/20 text-slate-100 hover:bg-slate-500/30 hover:border-slate-300/60",
-        accent: "bg-slate-400",
-        badge: "bg-slate-400/20 text-slate-200",
+          "border-slate-400/50 bg-slate-500/15 text-slate-900 hover:bg-slate-500/25 hover:border-slate-500/60 dark:bg-slate-500/20 dark:text-slate-100 dark:hover:bg-slate-500/30 dark:hover:border-slate-300/60",
+        accent: "bg-slate-500 dark:bg-slate-400",
+        badge: "bg-slate-500/20 text-slate-800 dark:text-slate-200",
       };
     case "blocked":
       return {
         container:
-          "border-zinc-500/50 bg-striped-blocked text-zinc-200 hover:border-zinc-400/70",
-        accent: "bg-zinc-400",
-        badge: "bg-zinc-500/30 text-zinc-200",
+          "border-zinc-500/50 bg-striped-blocked text-zinc-900 hover:border-zinc-500/80 dark:text-zinc-200 dark:hover:border-zinc-400/70",
+        accent: "bg-zinc-500 dark:bg-zinc-400",
+        badge: "bg-zinc-500/25 text-zinc-800 dark:text-zinc-200",
       };
     case "no_show":
       return {
         container:
-          "border-rose-500/45 bg-rose-500/15 text-rose-100 hover:bg-rose-500/24 hover:border-rose-400/70",
-        accent: "bg-rose-400",
-        badge: "bg-rose-500/25 text-rose-200",
+          "border-rose-500/45 bg-rose-500/15 text-rose-950 hover:bg-rose-500/24 hover:border-rose-500/70 dark:text-rose-100 dark:hover:border-rose-400/70",
+        accent: "bg-rose-500 dark:bg-rose-400",
+        badge: "bg-rose-500/20 text-rose-800 dark:text-rose-200",
       };
     default:
       return {

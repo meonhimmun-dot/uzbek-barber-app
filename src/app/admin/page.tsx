@@ -488,7 +488,7 @@ export default function SuperAdminPage() {
                             {shop.name}
                           </h2>
                           {vStatus === "verified" ? (
-                            <Badge className="border-emerald-500/40 bg-emerald-500/15 text-emerald-300">
+                            <Badge className="border-emerald-500/40 bg-emerald-500/15 text-emerald-800 dark:text-emerald-300">
                               Verified
                             </Badge>
                           ) : vStatus === "rejected" ? (
@@ -496,13 +496,13 @@ export default function SuperAdminPage() {
                               Rejected
                             </Badge>
                           ) : (
-                            <Badge className="border-amber-500/40 bg-amber-500/15 text-amber-300">
+                            <Badge className="border-amber-500/40 bg-amber-500/15 text-amber-800 dark:text-amber-300">
                               Pending Review
                             </Badge>
                           )}
 
                           {isExp ? (
-                            <Badge className="border-rose-500/40 bg-rose-500/15 text-rose-300">
+                            <Badge className="border-rose-500/40 bg-rose-500/15 text-rose-800 dark:text-rose-300">
                               Expired
                             </Badge>
                           ) : sStatus === "active" ? (

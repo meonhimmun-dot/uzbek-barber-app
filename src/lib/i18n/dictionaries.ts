@@ -17,6 +17,8 @@ export interface Dictionary {
     roleOwner: string;
     roleCustomer: string;
     signingOut: string;
+    switchToLight: string;
+    switchToDark: string;
   };
   home: {
     badge: string;
@@ -486,6 +488,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
       roleOwner: "Egasi",
       roleCustomer: "Mijoz",
       signingOut: "Chiqilmoqda...",
+      switchToLight: "Yorug' mavzuga o'tish",
+      switchToDark: "Tungi mavzuga o'tish",
     },
     home: {
       badge: "Toshkent, Samarqand, Buxoro va butun O'zbekiston",
@@ -991,6 +995,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
       roleOwner: "Владелец",
       roleCustomer: "Клиент",
       signingOut: "Выход...",
+      switchToLight: "Переключить на светлую тему",
+      switchToDark: "Переключить на тёмную тему",
     },
     home: {
       badge: "Ташкент, Самарканд, Бухара и весь Узбекистан",
@@ -1496,6 +1502,8 @@ export const dictionaries: Record<Locale, Dictionary> = {
       roleOwner: "Owner",
       roleCustomer: "Customer",
       signingOut: "Signing out...",
+      switchToLight: "Switch to light theme",
+      switchToDark: "Switch to dark theme",
     },
     home: {
       badge: "Tashkent, Samarkand, Bukhara & all of Uzbekistan",
