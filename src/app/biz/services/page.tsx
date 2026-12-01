@@ -106,7 +106,11 @@ export default function BizServicesPage() {
     setModalOpen(true);
   }
 
-  const parsedPrice = Number(priceInput.replace(/\D/g, "")) || 0;
+  const numericPrice = Number(priceInput);
+  const parsedPrice =
+    priceInput.trim() !== "" && Number.isFinite(numericPrice) && numericPrice >= 0
+      ? Math.round(numericPrice)
+      : NaN;
 
   async function handleSaveService(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -119,7 +123,7 @@ export default function BizServicesPage() {
       return;
     }
 
-    if (parsedPrice < 1000) {
+    if (!Number.isFinite(parsedPrice) || parsedPrice < 0) {
       setModalError(t.biz.servicesPage.priceInvalid);
       return;
     }
@@ -442,8 +446,8 @@ export default function BizServicesPage() {
                   <Input
                     id="service-price"
                     type="number"
-                    min={1000}
-                    step={1000}
+                    min={0}
+                    step="any"
                     required
                     value={priceInput}
                     onChange={(e) => setPriceInput(e.target.value)}
