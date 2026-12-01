@@ -11,6 +11,10 @@ import {
   Loader2,
   MapPin,
   ArrowRight,
+  Link2,
+  Copy,
+  Check,
+  ExternalLink,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useI18n } from "@/lib/i18n/provider";
@@ -61,6 +65,7 @@ export default function BizDashboardPage() {
     servicesMap: {},
   });
   const [loadingStats, setLoadingStats] = useState(true);
+  const [copiedBioLink, setCopiedBioLink] = useState(false);
 
   useEffect(() => {
     if (shopLoading) return;
@@ -217,6 +222,21 @@ export default function BizDashboardPage() {
     },
   ];
 
+  const baseUrl = (
+    process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://bronim.vercel.app"
+  ).replace(/\/+$/, "");
+  const directBookingUrl = `${baseUrl}/b/${shop.slug}`;
+
+  async function handleCopyBioLink() {
+    try {
+      await navigator.clipboard.writeText(directBookingUrl);
+      setCopiedBioLink(true);
+      window.setTimeout(() => setCopiedBioLink(false), 2500);
+    } catch {
+      // Ignore clipboard permission errors
+    }
+  }
+
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
@@ -243,6 +263,73 @@ export default function BizDashboardPage() {
           </Link>
         </Button>
       </div>
+
+      {/* Direct Booking Link Card (Instagram Bio / Telegram) */}
+      <Card className="border-primary/35 bg-gradient-to-br from-card via-card to-primary/10 shadow-sm">
+        <CardContent className="flex flex-col gap-3.5 p-4 sm:p-5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/30">
+                <Link2 className="h-4 w-4" />
+              </span>
+              <div>
+                <p className="text-sm font-semibold text-foreground sm:text-base">
+                  {t.biz.bioLink.title}
+                </p>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  {t.biz.bioLink.helper}
+                </p>
+              </div>
+            </div>
+            {copiedBioLink && (
+              <Badge className="shrink-0 gap-1 border-emerald-500/40 bg-emerald-500/15 text-emerald-300">
+                <Check className="h-3 w-3" />
+                {t.biz.bioLink.copied}
+              </Badge>
+            )}
+          </div>
+
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="flex min-w-0 flex-1 items-center rounded-xl border border-border bg-background/80 px-3.5 py-2.5">
+              <code className="truncate font-mono text-xs font-medium text-primary sm:text-sm">
+                {directBookingUrl}
+              </code>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2">
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => void handleCopyBioLink()}
+                className="flex-1 sm:flex-none"
+              >
+                {copiedBioLink ? (
+                  <>
+                    <Check className="h-3.5 w-3.5" />
+                    {t.biz.bioLink.copied}
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" />
+                    {t.biz.bioLink.copyButton}
+                  </>
+                )}
+              </Button>
+
+              <Button asChild size="sm" variant="outline">
+                <Link
+                  href={`/b/${shop.slug}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  {t.biz.bioLink.openPreview}
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* KPI Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

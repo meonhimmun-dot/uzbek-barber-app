@@ -102,6 +102,13 @@ export interface Dictionary {
     statusCancelled: string;
     statusNoShow: string;
     statusBlocked: string;
+    bioLink: {
+      title: string;
+      helper: string;
+      copyButton: string;
+      copied: string;
+      openPreview: string;
+    };
     common: {
       loading: string;
       save: string;
@@ -572,6 +579,14 @@ export const dictionaries: Record<Locale, Dictionary> = {
       statusCancelled: "Bekor qilingan",
       statusNoShow: "Kelmadi",
       statusBlocked: "Band qilingan",
+      bioLink: {
+        title: "To'g'ridan-to'g'ri bron havolasi (Instagram / Telegram)",
+        helper:
+          "Ushbu qisqa havolani Instagram Bio (Veb-sayt) qismiga yoki Telegram kanalingizga joylashtiring — mijozlar darhol onlayn bron oynasiga tushadi.",
+        copyButton: "Havolani nusxalash",
+        copied: "Nusxalandi!",
+        openPreview: "Ko'rish",
+      },
       common: {
         loading: "Yuklanmoqda...",
         save: "Saqlash",
@@ -1069,6 +1084,14 @@ export const dictionaries: Record<Locale, Dictionary> = {
       statusCancelled: "Отменено",
       statusNoShow: "Неявка",
       statusBlocked: "Заблокировано",
+      bioLink: {
+        title: "Прямая ссылка для записи (Instagram / Telegram)",
+        helper:
+          "Вставьте эту короткую ссылку в шапку профиля Instagram (Bio) или в Telegram-канал, чтобы клиенты сразу попадали на выбор услуги и запись.",
+        copyButton: "Копировать ссылку",
+        copied: "Скопировано!",
+        openPreview: "Открыть",
+      },
       common: {
         loading: "Загрузка...",
         save: "Сохранить",
@@ -1566,6 +1589,14 @@ export const dictionaries: Record<Locale, Dictionary> = {
       statusCancelled: "Cancelled",
       statusNoShow: "No-Show",
       statusBlocked: "Blocked",
+      bioLink: {
+        title: "Your Direct Booking Link (Instagram / Telegram)",
+        helper:
+          "Paste this short link into your Instagram Bio website field or Telegram channel so clients land directly on Step 1 of booking.",
+        copyButton: "Copy Link",
+        copied: "Copied!",
+        openPreview: "Preview",
+      },
       common: {
         loading: "Loading...",
         save: "Save",
