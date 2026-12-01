@@ -103,7 +103,14 @@ export default function BizLayout({ children }: { children: React.ReactNode }) {
           })}
         </nav>
 
-        <div className="border-t border-border p-3">
+        <div className="space-y-1 border-t border-border p-3">
+          <Link
+            href="/privacy"
+            className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+          >
+            <ShieldCheck className="h-3.5 w-3.5 text-primary" />
+            {t.legal.privacyLinkLabel}
+          </Link>
           <Link
             href="/"
             className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"

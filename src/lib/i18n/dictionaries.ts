@@ -468,6 +468,45 @@ export interface Dictionary {
     noPast: string;
     orSignIn: string;
   };
+  legal: {
+    privacyLinkLabel: string;
+    bookingConsentPrefix: string;
+    onboardingConsentPrefix: string;
+    pageBadge: string;
+    pageTitle: string;
+    pageSubtitle: string;
+    lastUpdatedLabel: string;
+    lastUpdatedDate: string;
+    backHome: string;
+    contactTelegramLabel: string;
+    contactEmailLabel: string;
+    sections: {
+      customer: {
+        title: string;
+        badge: string;
+        summary: string;
+        bullets: string[];
+      };
+      partner: {
+        title: string;
+        badge: string;
+        summary: string;
+        bullets: string[];
+      };
+      platform: {
+        title: string;
+        badge: string;
+        summary: string;
+        bullets: string[];
+      };
+      security: {
+        title: string;
+        badge: string;
+        summary: string;
+        bullets: string[];
+      };
+    };
+  };
 }
 
 export const dictionaries: Record<Locale, Dictionary> = {
@@ -977,6 +1016,65 @@ export const dictionaries: Record<Locale, Dictionary> = {
       noPast: "O'tgan bronlar yo'q.",
       orSignIn: "yoki hisobingizga kiring",
     },
+    legal: {
+      privacyLinkLabel: "Maxfiylik siyosati va shartlar",
+      bookingConsentPrefix: "Bronni tasdiqlash orqali siz BRONIM",
+      onboardingConsentPrefix: "Barbershopni ro'yxatdan o'tkazish orqali siz BRONIM",
+      pageBadge: "Huquqiy ma'lumotlar",
+      pageTitle: "Maxfiylik siyosati va foydalanish shartlari",
+      pageSubtitle:
+        "Mijozlar, hamkor barbershoplar va BRONIM platformasi o'rtasidagi ma'lumotlarni himoya qilish va hamkorlik qoidalari.",
+      lastUpdatedLabel: "Oxirgi yangilanish:",
+      lastUpdatedDate: "2026-yil 2-dekabr",
+      backHome: "Asosiy sahifaga qaytish",
+      contactTelegramLabel: "Telegram qo'llab-quvvatlash",
+      contactEmailLabel: "Elektron pochta",
+      sections: {
+        customer: {
+          title: "1. Mijozlar maxfiyligi va ma'lumotlarni himoya qilish",
+          badge: "Mijozlar himoyasi",
+          summary:
+            "Biz faqat navbat band qilish va tashrifni tasdiqlash uchun zarur bo'lgan minimal ma'lumotlarni yig'amiz.",
+          bullets: [
+            "Faqat sizning ismingiz, telefon raqamingiz va tanlangan uchrashuv tafsilotlari (usta, xizmatlar, sana va vaqt) yig'iladi.",
+            "Ma'lumotlaringiz faqat siz tanlagan barbershopga taqdim etiladi; ular hech qachon uchinchi tomon reklama kompaniyalariga sotilmaydi yoki ijaraga berilmaydi.",
+            "Ma'lumotlarni qayta ishlash O'zbekiston Respublikasining «Shaxsga doir ma'lumotlar to'g'risida»gi Qonuniga (O'RQ-547) to'liq mos keladi. Siz istalgan vaqtda ma'lumotlaringizni o'chirishni so'rashingiz mumkin.",
+          ],
+        },
+        partner: {
+          title: "2. Barbershop hamkorlari huquqlari va ma'lumotlar egaligi",
+          badge: "Barbershoplar himoyasi",
+          summary:
+            "Hamkor barbershoplar o'z biznes ma'lumotlari ustidan to'liq nazorat va mulkchilik huquqini saqlab qoladi.",
+          bullets: [
+            "Barbershoplar o'z salon profili, xizmat narxlari, ustalar ish jadvali va mijozlar bron yozuvlariga to'liq egalik qiladi.",
+            "Kiritilgan Telegram Chat ID faqat yangi bronlar, bekor qilishlar, tasdiqlash va obuna eslatmalarini yuborish uchun ishlatiladi.",
+            "Shaffof SaaS shartlari: 30 kunlik bepul sinov muddati, har bir bron uchun 0% komissiya bilan qat'iy oylik obuna va istalgan vaqtda obunani to'xtatish erkinligi.",
+          ],
+        },
+        platform: {
+          title: "3. Platformaning roli va javobgarlikni cheklash",
+          badge: "BRONIM himoyasi",
+          summary:
+            "BRONIM mustaqil onlayn jadval dasturi va katalog vositachisi sifatida faoliyat yuritadi.",
+          bullets: [
+            "BRONIM mustaqil onlayn yozilish dasturiy ta'minoti va marketplace vositachisidir.",
+            "BRONIM soch olish yoki xizmat sifati, salondagi gigiyena, narx bo'yicha nizolar, mijoz va barbershop o'rtasidagi bevosita to'lovlar yoki barbershop tomonidan jadvalning kutilmaganda o'zgartirilishi uchun javobgar emas.",
+            "Mijozlar to'g'ri telefon raqamini kiritishga va kela olmasalar oldindan bronni bekor qilishga rozilik bildiradi. BRONIM spam/soxta bronlarni bloklash hamda qoidalarni buzgan yoki obunasi tugagan hisoblarni vaqtincha to'xtatish huquqini o'zida saqlab qoladi.",
+          ],
+        },
+        security: {
+          title: "4. Xavfsizlik choralari va aloqa ma'lumotlari",
+          badge: "Xavfsizlik va aloqa",
+          summary:
+            "Ma'lumotlaringiz zamonaviy shifrlash va qat'iy kirish nazorati ostida himoyalanadi.",
+          bullets: [
+            "Barcha ulanishlar shifrlangan HTTPS protokoli orqali amalga oshiriladi, ma'lumotlar bazasida esa qator darajasidagi xavfsizlik (RLS) siyosatlari qo'llaniladi.",
+            "Maxfiylik bo'yicha savollar, shikoyatlar yoki shaxsiy ma'lumotlarni o'chirish so'rovlari uchun quyidagi aloqa kanallari orqali murojaat qilishingiz mumkin.",
+          ],
+        },
+      },
+    },
   },
   ru: {
     brand: {
@@ -1484,6 +1582,65 @@ export const dictionaries: Record<Locale, Dictionary> = {
       noPast: "Прошедших записей нет.",
       orSignIn: "или войдите в аккаунт",
     },
+    legal: {
+      privacyLinkLabel: "Политика конфиденциальности и условия",
+      bookingConsentPrefix: "Подтверждая запись, вы соглашаетесь с документом BRONIM:",
+      onboardingConsentPrefix: "Регистрируя барбершоп, вы соглашаетесь с документом BRONIM:",
+      pageBadge: "Правовая информация",
+      pageTitle: "Политика конфиденциальности и условия использования",
+      pageSubtitle:
+        "Прозрачные правила защиты данных и взаимодействия между клиентами, барбершопами-партнёрами и платформой BRONIM.",
+      lastUpdatedLabel: "Последнее обновление:",
+      lastUpdatedDate: "2 декабря 2026 г.",
+      backHome: "Вернуться на главную",
+      contactTelegramLabel: "Поддержка в Telegram",
+      contactEmailLabel: "Электронная почта",
+      sections: {
+        customer: {
+          title: "1. Конфиденциальность и защита данных клиентов",
+          badge: "Защита клиентов",
+          summary:
+            "Мы собираем только минимальные данные, необходимые для бронирования кресла и подтверждения визита.",
+          bullets: [
+            "Собираются только ваше имя, номер телефона и детали записи (барбер, услуги, дата и время).",
+            "Данные передаются исключительно выбранному вами барбершопу; они никогда не продаются и не передаются сторонним рекламным сетям.",
+            "Обработка данных соответствует Закону Республики Узбекистан «О персональных данных» (ЗРУ-547 / O'RQ-547). Вы можете в любой момент запросить удаление своих данных.",
+          ],
+        },
+        partner: {
+          title: "2. Права барбершопов-партнёров и владение данными",
+          badge: "Защита барбершопов",
+          summary:
+            "Барбершопы сохраняют полное право собственности на свои профили, графики и базу записей.",
+          bullets: [
+            "Барбершопы полностью владеют своим профилем салона, прайс-листом, расписанием мастеров и историей записей клиентов.",
+            "Telegram Chat ID используется исключительно для мгновенных уведомлений о новых записях, отменах, одобрении и продлении подписки.",
+            "Прозрачные условия SaaS: 30-дневный бесплатный пробный период, фиксированная ежемесячная подписка с 0% комиссии с каждой записи и возможность отмены в любой момент.",
+          ],
+        },
+        platform: {
+          title: "3. Роль платформы и ограничение ответственности",
+          badge: "Защита BRONIM",
+          summary:
+            "BRONIM выступает исключительно как независимый поставщик программного обеспечения для онлайн-записи.",
+          bullets: [
+            "BRONIM является независимой SaaS-платформой онлайн-записи и информационным посредником.",
+            "BRONIM не несёт ответственности за качество стрижки или услуг, санитарное состояние в салоне, ценовые споры, прямые расчёты между клиентом и барбершопом или внезапные изменения графика со стороны салона.",
+            "Клиенты обязуются указывать корректный номер телефона и заранее отменять запись при невозможности визита. BRONIM оставляет за собой право блокировать спам/ложные бронирования и приостанавливать аккаунты за нарушение правил или при истечении подписки.",
+          ],
+        },
+        security: {
+          title: "4. Меры безопасности и контакты",
+          badge: "Безопасность и связь",
+          summary:
+            "Мы защищаем данные с помощью шифрования и строгого контроля доступа к базе данных.",
+          bullets: [
+            "Все соединения защищены шифрованием HTTPS, а в базе данных применяются политики безопасности на уровне строк (RLS).",
+            "По любым вопросам конфиденциальности или для запроса на удаление персональных данных свяжитесь с нами по контактам ниже.",
+          ],
+        },
+      },
+    },
   },
   en: {
     brand: {
@@ -1990,6 +2147,65 @@ export const dictionaries: Record<Locale, Dictionary> = {
       noUpcoming: "No upcoming appointments.",
       noPast: "No past appointments.",
       orSignIn: "or sign in to your account",
+    },
+    legal: {
+      privacyLinkLabel: "Privacy Policy & Terms",
+      bookingConsentPrefix: "By confirming this booking, you agree to BRONIM's",
+      onboardingConsentPrefix: "By registering your barbershop, you agree to BRONIM's",
+      pageBadge: "Legal & Compliance",
+      pageTitle: "Privacy Policy & Terms of Use",
+      pageSubtitle:
+        "Clear rules designed to protect customers, partner barbershops, and the BRONIM platform.",
+      lastUpdatedLabel: "Last updated:",
+      lastUpdatedDate: "December 2, 2026",
+      backHome: "Back to marketplace",
+      contactTelegramLabel: "Telegram Support",
+      contactEmailLabel: "Email Support",
+      sections: {
+        customer: {
+          title: "1. Customer Privacy & Data Protection",
+          badge: "Protecting Clients",
+          summary:
+            "We collect only the essential details needed to reserve your chair and manage your appointment.",
+          bullets: [
+            "We collect only your name, phone number, and appointment details (selected barbershop, barber, services, date, and time).",
+            "Your information is shared strictly with the barbershop you choose; we never sell or rent your data to third-party advertisers.",
+            "Compliant with Uzbekistan's Law on Personal Data (O'RQ-547). You may request deletion of your personal data at any time.",
+          ],
+        },
+        partner: {
+          title: "2. Barbershop Partner Rights & Data Ownership",
+          badge: "Protecting Shops",
+          summary:
+            "Partner barbershops retain full ownership and control over their business records on BRONIM.",
+          bullets: [
+            "Barbershops retain full ownership of their shop profile, service pricing, staff schedules, and client booking records.",
+            "Telegram Chat IDs are used exclusively to deliver instant booking, cancellation, verification, and subscription alerts.",
+            "Transparent SaaS terms: 30-day free trial, flat monthly subscription with zero per-booking commission, and freedom to cancel anytime.",
+          ],
+        },
+        platform: {
+          title: "3. Platform Role & Limitation of Liability",
+          badge: "Protecting BRONIM",
+          summary:
+            "BRONIM operates strictly as an independent online scheduling software provider and marketplace intermediary.",
+          bullets: [
+            "BRONIM provides online appointment scheduling tools and directory discovery as an independent software intermediary.",
+            "BRONIM is not responsible for haircut or service quality, on-site hygiene, pricing disputes, direct payments between client and shop, or sudden schedule changes made by a barbershop.",
+            "Clients agree to provide accurate phone numbers and cancel in advance if unable to attend. BRONIM reserves the right to block spam or fake bookings and suspend accounts that violate platform rules or have expired subscriptions.",
+          ],
+        },
+        security: {
+          title: "4. Security Measures & Contact Information",
+          badge: "Security & Contact",
+          summary:
+            "Your data is safeguarded with encrypted transport and strict database access policies.",
+          bullets: [
+            "All traffic is protected via encrypted HTTPS connections, backed by row-level database security (RLS) access controls.",
+            "For privacy inquiries, partner questions, or personal data removal requests, please reach out via Telegram or email below.",
+          ],
+        },
+      },
     },
   },
 };

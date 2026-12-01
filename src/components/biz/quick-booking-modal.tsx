@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   AlertCircle,
   Ban,
@@ -758,34 +759,50 @@ export function QuickBookingModal({
           </div>
 
           {/* Footer */}
-          <div className="flex items-center justify-end gap-2.5 border-t border-border bg-card px-5 py-4">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={submitting}
-              onClick={onClose}
-            >
-              {t.biz.common.cancel}
-            </Button>
-            <Button
-              type="submit"
-              disabled={submitting}
-              variant={activeTab === "block" ? "secondary" : "default"}
-            >
-              {submitting ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  {t.biz.calendarPage.creating}
-                </>
-              ) : activeTab === "block" ? (
-                <>
-                  <Ban className="h-4 w-4" />
-                  {t.biz.calendarPage.blockTimeBtn}
-                </>
-              ) : (
-                t.biz.calendarPage.createBookingBtn
-              )}
-            </Button>
+          <div className="space-y-3 border-t border-border bg-card px-5 py-4">
+            {activeTab === "customer" && (
+              <p className="text-[11px] leading-relaxed text-muted-foreground">
+                {t.legal.bookingConsentPrefix}{" "}
+                <Link
+                  href="/privacy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-primary underline-offset-2 hover:underline"
+                >
+                  {t.legal.privacyLinkLabel}
+                </Link>
+                .
+              </p>
+            )}
+            <div className="flex items-center justify-end gap-2.5">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={submitting}
+                onClick={onClose}
+              >
+                {t.biz.common.cancel}
+              </Button>
+              <Button
+                type="submit"
+                disabled={submitting}
+                variant={activeTab === "block" ? "secondary" : "default"}
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    {t.biz.calendarPage.creating}
+                  </>
+                ) : activeTab === "block" ? (
+                  <>
+                    <Ban className="h-4 w-4" />
+                    {t.biz.calendarPage.blockTimeBtn}
+                  </>
+                ) : (
+                  t.biz.calendarPage.createBookingBtn
+                )}
+              </Button>
+            </div>
           </div>
         </form>
       </div>

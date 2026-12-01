@@ -28,6 +28,7 @@ import {
   type UzbekistanCity,
 } from "@/types/database";
 import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -525,16 +526,7 @@ export default function HomePage() {
           </div>
         </section>
       )}
-      {/* Footer */}
-      <footer className="border-t border-border/70 bg-card/40">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:px-6">
-          <div className="flex items-center gap-2 font-semibold text-foreground">
-            <Scissors className="h-3.5 w-3.5 text-primary" />
-            <span>{t.brand.name}</span>
-          </div>
-          <p>© {new Date().getFullYear()} {t.brand.name}. {t.brand.tagline}.</p>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

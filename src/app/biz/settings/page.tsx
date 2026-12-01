@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import {
   Store,
   Loader2,
@@ -692,8 +693,26 @@ export default function BizSettingsPage() {
               </div>
             </div>
 
-            <div className="flex justify-end pt-2">
-              <Button type="submit" size="lg" disabled={saving || uploadingProof}>
+            <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                {t.legal.onboardingConsentPrefix}{" "}
+                <Link
+                  href="/privacy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-primary underline-offset-2 hover:underline"
+                >
+                  {t.legal.privacyLinkLabel}
+                </Link>
+                .
+              </p>
+
+              <Button
+                type="submit"
+                size="lg"
+                disabled={saving || uploadingProof}
+                className="shrink-0"
+              >
                 {saving ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />

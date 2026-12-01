@@ -31,6 +31,7 @@ import type {
   UzbekistanCity,
 } from "@/types/database";
 import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
 import { BookingWizard } from "@/components/marketplace/booking-wizard";
 import { ShopReviewsSection } from "@/components/marketplace/shop-reviews-section";
 import { Badge } from "@/components/ui/badge";
@@ -510,6 +511,8 @@ export function ShopProfileClient({ slug }: ShopProfileClientProps) {
           </div>
         )}
       </main>
+
+      <SiteFooter />
 
       {/* Sticky Mobile Bottom CTA */}
       {shop && !isShopSubscriptionExpired(shop) && (

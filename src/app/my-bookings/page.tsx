@@ -46,6 +46,7 @@ import type {
   Service,
 } from "@/types/database";
 import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
 import { PhoneInput } from "@/components/phone-input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -772,6 +773,7 @@ export default function MyBookingsPage() {
           </div>
         )}
       </main>
+      <SiteFooter />
     </div>
   );
 }

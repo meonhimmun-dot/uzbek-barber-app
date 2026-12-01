@@ -1092,6 +1092,19 @@ export function BookingWizard({
               </div>
             </div>
 
+            <p className="text-[11px] leading-relaxed text-muted-foreground">
+              {t.legal.bookingConsentPrefix}{" "}
+              <Link
+                href="/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-primary underline-offset-2 hover:underline"
+              >
+                {t.legal.privacyLinkLabel}
+              </Link>
+              .
+            </p>
+
             <div className="flex gap-2 pt-1">
               <Button
                 type="button"
