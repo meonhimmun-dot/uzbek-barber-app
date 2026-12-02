@@ -117,6 +117,7 @@ export interface Service {
 
 export type BookingStatus =
   | "pending"
+  | "pending_verification"
   | "confirmed"
   | "completed"
   | "cancelled"
@@ -155,6 +156,7 @@ export interface BookingRecord {
   price_uzs?: number | null;
   total_price_uzs?: number | null;
   notes?: string | null;
+  verification_token?: string | null;
   status: string;
   booking_services?: BookingServiceRecord[];
   created_at?: string;

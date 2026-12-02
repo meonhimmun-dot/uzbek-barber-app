@@ -10,8 +10,10 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  ExternalLink,
   Loader2,
   Scissors,
+  Send,
   Sparkles,
   User,
   Users,
@@ -79,7 +81,12 @@ interface AvailableSlot {
   availableBarberIds: string[];
 }
 
-const BLOCKING_STATUSES = new Set(["pending", "confirmed", "blocked"]);
+const BLOCKING_STATUSES = new Set([
+  "pending",
+  "pending_verification",
+  "confirmed",
+  "blocked",
+]);
 const DEFAULT_WORK_START_MIN = 9 * 60; // 09:00
 const DEFAULT_WORK_END_MIN = 21 * 60; // 21:00
 
@@ -157,6 +164,15 @@ export function BookingWizard({
     useState<BookingEligibilityResult | null>(null);
   const [checkingEligibility, setCheckingEligibility] = useState(false);
   const [confirmedInfo, setConfirmedInfo] = useState<{
+    barberName: string;
+    dateStr: string;
+    startHHmm: string;
+    endHHmm: string;
+    totalUzs: number;
+  } | null>(null);
+  const [pendingVerification, setPendingVerification] = useState<{
+    bookingId: string;
+    token: string;
     barberName: string;
     dateStr: string;
     startHHmm: string;
@@ -247,6 +263,41 @@ export function BookingWizard({
       void fetchDayBookings();
     }
   }, [step, fetchDayBookings]);
+
+  // Poll booking status while waiting for Telegram verification
+  useEffect(() => {
+    if (!pendingVerification) return;
+    let cancelled = false;
+
+    const timer = window.setInterval(async () => {
+      try {
+        const supabase = createClient();
+        const { data } = await supabase
+          .from("bookings")
+          .select("status")
+          .eq("id", pendingVerification.bookingId)
+          .maybeSingle();
+
+        if (!cancelled && data?.status === "confirmed") {
+          setConfirmedInfo({
+            barberName: pendingVerification.barberName,
+            dateStr: pendingVerification.dateStr,
+            startHHmm: pendingVerification.startHHmm,
+            endHHmm: pendingVerification.endHHmm,
+            totalUzs: pendingVerification.totalUzs,
+          });
+          setPendingVerification(null);
+        }
+      } catch {
+        // Ignore transient poll errors
+      }
+    }, 3000);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [pendingVerification]);
 
   // Check 3-strike reputation eligibility on Step 4 whenever a valid phone is entered
   useEffect(() => {
@@ -523,6 +574,16 @@ export function BookingWizard({
           !profileUpsertError || existingProfile ? authUser.id : null;
       }
 
+      const isPhoneVerified = Boolean(latestEligibility?.isVerified);
+      const verificationToken = isPhoneVerified
+        ? null
+        : (typeof crypto !== "undefined" && "randomUUID" in crypto
+            ? crypto.randomUUID().replace(/-/g, "").slice(0, 16)
+            : `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`);
+      const bookingStatus = isPhoneVerified
+        ? "confirmed"
+        : "pending_verification";
+
       const { data: createdBooking, error: insertError } = await supabase
         .from("bookings")
         .insert({
@@ -534,7 +595,10 @@ export function BookingWizard({
           start_time: startIso,
           end_time: endIso,
           total_price_uzs: totalPriceUzs,
-          status: "confirmed",
+          status: bookingStatus,
+          ...(verificationToken
+            ? { verification_token: verificationToken }
+            : {}),
         })
         .select("*")
         .single();
@@ -593,6 +657,24 @@ export function BookingWizard({
         )
         .join(", ");
 
+      const endHHmm = minutesToHHmm(
+        selectedSlot.startMinutes + totalDurationMinutes
+      );
+
+      if (!isPhoneVerified && verificationToken && createdBooking?.id) {
+        setPendingVerification({
+          bookingId: createdBooking.id as string,
+          token: verificationToken,
+          barberName: assignedBarber?.name ?? t.shopProfile.anyBarber,
+          dateStr: selectedDate,
+          startHHmm: selectedSlot.timeHHmm,
+          endHHmm,
+          totalUzs: totalPriceUzs,
+        });
+        scrollToWizardTop();
+        return;
+      }
+
       void sendTelegramNotification({
         event: "booking_created",
         bookingId: createdBooking?.id as string | undefined,
@@ -613,9 +695,7 @@ export function BookingWizard({
         barberName: assignedBarber?.name ?? t.shopProfile.anyBarber,
         dateStr: selectedDate,
         startHHmm: selectedSlot.timeHHmm,
-        endHHmm: minutesToHHmm(
-          selectedSlot.startMinutes + totalDurationMinutes
-        ),
+        endHHmm,
         totalUzs: totalPriceUzs,
       });
     } catch (err) {
@@ -629,10 +709,95 @@ export function BookingWizard({
 
   function resetWizard() {
     setConfirmedInfo(null);
+    setPendingVerification(null);
     setSelectedServiceIds([]);
     setSelectedSlot(null);
     setError(null);
     setStep(1);
+  }
+
+  if (pendingVerification) {
+    const botUsername = (
+      process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME?.trim() || "bronim_bot"
+    ).replace(/^@/, "");
+    const telegramVerifyUrl = `https://t.me/${botUsername}?start=verify_${pendingVerification.token}`;
+
+    return (
+      <div
+        ref={wizardRef}
+        id="booking-section"
+        className="w-full max-w-full scroll-mt-20"
+      >
+        <Card className="w-full max-w-full overflow-hidden border-sky-500/40 bg-card/95 shadow-xl">
+          <CardContent className="flex flex-col items-center p-4 py-8 text-center sm:p-6">
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-500/15 text-sky-400 ring-1 ring-sky-500/30">
+              <Send className="h-7 w-7" />
+            </div>
+            <h3 className="text-xl font-bold text-foreground">
+              {t.shopProfile.verifyTelegramTitle}
+            </h3>
+            <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-muted-foreground">
+              {t.shopProfile.verifyTelegramDesc}
+            </p>
+
+            <Button asChild size="lg" className="mt-5 w-full font-semibold">
+              <a
+                href={telegramVerifyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Send className="h-4 w-4" />
+                {t.shopProfile.openTelegramVerifyBtn}
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            </Button>
+
+            <div className="mt-4 inline-flex items-center gap-2 text-xs text-muted-foreground">
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
+              <span>{t.shopProfile.waitingForVerification}</span>
+            </div>
+
+            <div className="mt-5 w-full space-y-2 rounded-xl border border-border bg-secondary/35 p-4 text-left text-sm">
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">
+                  {t.biz.calendarPage.barberLabel}
+                </span>
+                <span className="font-semibold">
+                  {pendingVerification.barberName}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">
+                  {t.shopProfile.chooseDate}
+                </span>
+                <span className="font-semibold">
+                  {formatTashkentDate(
+                    tashkentDateTimeToIso(pendingVerification.dateStr, "12:00"),
+                    "EEE, d MMM yyyy",
+                    locale
+                  )}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Asia/Tashkent</span>
+                <span className="font-semibold tabular-nums">
+                  {pendingVerification.startHHmm} –{" "}
+                  {pendingVerification.endHHmm}
+                </span>
+              </div>
+              <div className="flex justify-between border-t border-border pt-2">
+                <span className="text-muted-foreground">
+                  {t.biz.calendarPage.totalPrice}
+                </span>
+                <span className="font-bold text-primary">
+                  {formatUZS(pendingVerification.totalUzs)}
+                </span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
   }
 
   if (confirmedInfo) {

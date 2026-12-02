@@ -417,6 +417,10 @@ export interface Dictionary {
     prevStep: string;
     bookingConfirmedTitle: string;
     bookingConfirmedDesc: string;
+    verifyTelegramTitle: string;
+    verifyTelegramDesc: string;
+    openTelegramVerifyBtn: string;
+    waitingForVerification: string;
     bookAnother: string;
     viewMyBookings: string;
     doubleBookingError: string;
@@ -970,6 +974,11 @@ export const dictionaries: Record<Locale, Dictionary> = {
       prevStep: "Orqaga",
       bookingConfirmedTitle: "Broningiz tasdiqlandi!",
       bookingConfirmedDesc: "Sizni belgilangan vaqtda barbershopda kutamiz.",
+      verifyTelegramTitle: "Telegram orqali raqamni tasdiqlang",
+      verifyTelegramDesc:
+        "Vaqt oralig'ingiz band qilindi. Bronni yakuniy tasdiqlash uchun quyidagi tugmani bosing va Telegram botida «Start» tugmasini bosing.",
+      openTelegramVerifyBtn: "Tasdiqlash uchun Telegramni ochish",
+      waitingForVerification: "Telegram tasdiqlashi kutilmoqda...",
       bookAnother: "Yana bron qilish",
       viewMyBookings: "Mening bronlarim",
       doubleBookingError: "Bu vaqt oralig'i hozirgina band qilindi. Iltimos, boshqa vaqt tanlang.",
@@ -1546,6 +1555,11 @@ export const dictionaries: Record<Locale, Dictionary> = {
       prevStep: "Назад",
       bookingConfirmedTitle: "Запись подтверждена!",
       bookingConfirmedDesc: "Ждём вас в барбершопе в выбранное время.",
+      verifyTelegramTitle: "Подтвердите номер в Telegram",
+      verifyTelegramDesc:
+        "Ваш слот временно забронирован. Нажмите кнопку ниже и отправьте /start боту BRONIM в Telegram, чтобы мгновенно подтвердить запись.",
+      openTelegramVerifyBtn: "Открыть Telegram для подтверждения",
+      waitingForVerification: "Ожидаем подтверждение из Telegram...",
       bookAnother: "Записаться ещё раз",
       viewMyBookings: "Мои записи",
       doubleBookingError: "Этот слот только что заняли. Пожалуйста, выберите другое время.",
@@ -2122,6 +2136,11 @@ export const dictionaries: Record<Locale, Dictionary> = {
       prevStep: "Back",
       bookingConfirmedTitle: "Booking Confirmed!",
       bookingConfirmedDesc: "Your appointment is locked in. See you at the shop!",
+      verifyTelegramTitle: "Verify your phone via Telegram",
+      verifyTelegramDesc:
+        "Your time slot is temporarily held. Tap the button below and press Start in our Telegram bot to verify your number and confirm your booking.",
+      openTelegramVerifyBtn: "Open Telegram to Verify",
+      waitingForVerification: "Waiting for Telegram verification...",
       bookAnother: "Book another appointment",
       viewMyBookings: "View My Bookings",
       doubleBookingError: "This time slot was just taken. Please pick another slot.",

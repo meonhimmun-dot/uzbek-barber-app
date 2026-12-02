@@ -170,8 +170,60 @@ export async function recordCompletedVisit(
   return (data as VerifiedPhoneReputation | null) ?? payload;
 }
 
+export async function markPhoneVerified(
+  rawPhone: string,
+  telegramChatId?: string | null
+): Promise<VerifiedPhoneReputation | null> {
+  const normalized = normalizeInternationalPhone(rawPhone);
+  if (!normalized) return null;
+
+  const supabase = getServiceSupabase();
+  if (!supabase) return null;
+
+  const current = await getPhoneReputation(normalized);
+  const payload: Record<string, unknown> = {
+    phone: normalized,
+    strike_count: current.strike_count ?? 0,
+    completed_count: current.completed_count ?? 0,
+    is_blocked: current.is_blocked ?? false,
+    blocked_until: current.blocked_until ?? null,
+    verified_at: new Date().toISOString(),
+  };
+  if (telegramChatId) {
+    payload.telegram_chat_id = telegramChatId;
+  }
+
+  const { data, error } = await supabase
+    .from("verified_phones")
+    .upsert(payload, { onConflict: "phone" })
+    .select("phone, strike_count, completed_count, is_blocked, blocked_until")
+    .single();
+
+  if (error) {
+    // Fallback if telegram_chat_id / verified_at columns are not yet migrated
+    const { data: fallbackData } = await supabase
+      .from("verified_phones")
+      .upsert(
+        {
+          phone: normalized,
+          strike_count: current.strike_count ?? 0,
+          completed_count: current.completed_count ?? 0,
+          is_blocked: current.is_blocked ?? false,
+          blocked_until: current.blocked_until ?? null,
+        },
+        { onConflict: "phone" }
+      )
+      .select("phone, strike_count, completed_count, is_blocked, blocked_until")
+      .single();
+    return (fallbackData as VerifiedPhoneReputation | null) ?? current;
+  }
+
+  return (data as VerifiedPhoneReputation | null) ?? current;
+}
+
 export interface BookingEligibilityResult {
   allowed: boolean;
+  isVerified: boolean;
   reason?: "blocked" | "max_one_active";
   activeBookingsCount: number;
   reputation: VerifiedPhoneReputation;
@@ -180,11 +232,25 @@ export interface BookingEligibilityResult {
 export async function checkBookingEligibility(
   rawPhone: string
 ): Promise<BookingEligibilityResult> {
+  const normalized = normalizeInternationalPhone(rawPhone);
+  const supabase = getServiceSupabase();
+
+  let isVerified = false;
+  if (normalized && supabase) {
+    const { data: existingRow } = await supabase
+      .from("verified_phones")
+      .select("phone")
+      .eq("phone", normalized)
+      .maybeSingle();
+    isVerified = Boolean(existingRow?.phone);
+  }
+
   const reputation = await getPhoneReputation(rawPhone);
 
   if (isReputationCurrentlyBlocked(reputation)) {
     return {
       allowed: false,
+      isVerified,
       reason: "blocked",
       activeBookingsCount: 0,
       reputation,
@@ -193,7 +259,6 @@ export async function checkBookingEligibility(
 
   let activeBookingsCount = 0;
   if (reputation.strike_count === 2 && reputation.phone) {
-    const supabase = getServiceSupabase();
     if (supabase) {
       const formatted = formatInternationalPhone(reputation.phone);
       const nowIso = new Date().toISOString();
@@ -201,13 +266,14 @@ export async function checkBookingEligibility(
         .from("bookings")
         .select("id", { count: "exact", head: true })
         .or(`customer_phone.eq.${reputation.phone},customer_phone.eq.${formatted}`)
-        .in("status", ["pending", "confirmed"])
+        .in("status", ["pending", "pending_verification", "confirmed"])
         .gt("start_time", nowIso);
 
       activeBookingsCount = count ?? 0;
       if (activeBookingsCount >= 1) {
         return {
           allowed: false,
+          isVerified,
           reason: "max_one_active",
           activeBookingsCount,
           reputation,
@@ -218,6 +284,7 @@ export async function checkBookingEligibility(
 
   return {
     allowed: true,
+    isVerified,
     activeBookingsCount,
     reputation,
   };
